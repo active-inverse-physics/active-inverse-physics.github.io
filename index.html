@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="project.js?v=2"></script>
 </head>
 <body id="top">
@@ -41,12 +41,20 @@
       <span><sup>5</sup>Eastern Institute of Technology, Ningbo</span>
     </div>
     <p class="credits"><span><sup>*</sup>Core authors</span><span><sup>†</sup>Corresponding author</span></p>
-    <nav class="actions" aria-label="Project links">
-      <a href="#method"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Method</a>
-      <a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v17h18M8 15v-4m5 4V5m5 10V8"/></svg>Results</a>
-      <span class="code-soon"><svg viewBox="0 0 24 24" aria-hidden="true" class="filled"><path d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.73 0-1.27.46-2.3 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07.75.82 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.15v3.2c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>Code <small>Coming soon</small></span>
-      <a href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2m6 0h2a2 2 0 0 0 2-2v-4l2-2-2-2V6a2 2 0 0 0-2-2h-2"/></svg>BibTeX</a>
-    </nav>
+    <div class="resources" role="group" aria-label="Project resources">
+      <span class="resource">
+        <span><svg viewBox="0 0 24 24" class="filled" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h9l5 5v15H5zM13 4v5h5z"/></svg>Paper</span>
+        <small>Soon on arXiv</small>
+      </span>
+      <span class="resource">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true" class="filled"><path d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.73 0-1.27.46-2.3 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07.75.82 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.15v3.2c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>Code</span>
+        <small>Coming soon</small>
+      </span>
+      <span class="resource">
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8.5" ry="3.3"/><path d="M3.5 5v14c0 4.4 17 4.4 17 0V5M3.5 12c0 4.4 17 4.4 17 0"/></svg>Dataset</span>
+        <small>Coming soon</small>
+      </span>
+    </div>
   </header>
   <main class="wrap">
     <figure class="hero">
@@ -80,7 +88,14 @@
     </figure>
 
     <section id="abstract">
-      <h2>Abstract</h2>
+      <div class="abstract-head">
+        <h2>Abstract</h2>
+        <nav class="actions" aria-label="Page sections">
+          <a href="#method">Method</a>
+          <a href="#results">Results</a>
+          <a href="#bibtex">BibTeX</a>
+        </nav>
+      </div>
       <p>How can a robot predict the response of an unfamiliar object to an action it has never tried? A drawer that resists a pull may slide freely once it starts to move, or it may spring back when released. We introduce <strong>Active Inverse Physics (AIP)</strong>, a framework in which a robot builds a predictive physical digital twin through interaction. The robot simulates probes on competing twins, chooses a probe that tests their predictions and elicits informative motion, and uses the resulting trajectory to fit a new candidate. It accepts a revision only after testing its predictions on a subsequent interaction. Across objects, recurring failures guide revisions to the probing strategy through recursive self-improvement.</p>
       <p>On 35 simulated household objects, AIP raises the pass rate on held-out action sequences from 6.3% before interaction to <strong>92.0% after four probes</strong> with noise-free measurements. The best of three fixed strategies reaches 86.0% under the same budget. An early change of direction when the handle stalls gives the robot time to verify the resulting twin. On twenty held-out pairs of simulated mechanisms, the revised strategy raises the pass rate from 42.46% to 73.10%. In a real drawer experiment, the AIP twin reproduces the sustained grasp observed during a held-out pull.</p>
     </section>
@@ -198,7 +213,7 @@
     </section>
   </main>
   <footer class="wrap">
-    <p>Code coming soon.</p>
+    <p>Code and dataset coming soon.</p>
     <a href="#top">Back to top ↑</a>
   </footer>
   <dialog aria-label="Enlarged figure" id="viewer">
