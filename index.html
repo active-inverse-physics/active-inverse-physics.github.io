@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Active Inverse Physics: Building Predictive Physical Digital Twins through Robot Interaction</title>
+  <meta name="description" content="How can a robot predict what an unfamiliar object will do? Active Inverse Physics tests competing digital twins through interaction and checks each new model on a later probe.">
+  <meta name="author" content="Shuangkang Fang, Chenyi Xu, Chengtai Li, Minchao Jiang, Wentao Zhu">
+  <link rel="canonical" href="https://active-inverse-physics.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://active-inverse-physics.github.io/">
+  <meta property="og:title" content="Active Inverse Physics">
+  <meta property="og:description" content="Building Predictive Physical Digital Twins through Robot Interaction">
+  <meta property="og:image" content="https://active-inverse-physics.github.io/media/preview.jpg">
+  <meta property="og:image:alt" content="A robot reaching for a wooden drawer with a translucent digital twin overlaid.">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="project.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#abstract">Skip to abstract</a>
+  <header class="mast wrap">
+    <h1><span class="name"><em>Active</em> Inverse Physics</span>
+      <span class="subtitle">Building Predictive Physical <span class="term">Digital Twins</span> through Robot Interaction</span></h1>
+    <div class="authors">
+      <span>Shuangkang Fang<sup>1,*</sup></span>
+      <span><a href="https://chenyixu04.github.io/">Chenyi Xu</a><sup>2,5,*</sup></span>
+      <span>Chengtai Li<sup>3,*</sup></span>
+      <span>Minchao Jiang<sup>4,5,*</sup></span>
+      <span>Wentao Zhu<sup>1,5,†</sup></span>
+    </div>
+    <div class="affiliations">
+      <span><sup>1</sup>Ningbo Institute of Digital Twin, Eastern Institute of Technology, Ningbo</span>
+      <span><sup>2</sup>Hangzhou Dianzi University</span>
+      <span><sup>3</sup>The University of Nottingham Ningbo China</span>
+      <span><sup>4</sup>Shanghai Jiao Tong University</span>
+      <span><sup>5</sup>Eastern Institute of Technology, Ningbo</span>
+    </div>
+    <p class="credits"><span><sup>*</sup>Core authors</span><span><sup>†</sup>Corresponding author</span></p>
+    <nav class="actions" aria-label="Project links">
+      <a href="#method"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>Method</a>
+      <a href="#results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v17h18M8 15v-4m5 4V5m5 10V8"/></svg>Results</a>
+      <a href="https://github.com/ChenyiXu04/Active-Inverse-Physics" aria-label="Drawer code on GitHub, for the standalone drawer experiment"><svg viewBox="0 0 24 24" aria-hidden="true" class="filled"><path d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.79 1.2 1.79 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.3-5.29-1.29-5.29-5.73 0-1.27.46-2.3 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.07.75.82 1.2 1.85 1.2 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.15v3.2c0 .31.2.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>Drawer code</a>
+      <a href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2m6 0h2a2 2 0 0 0 2-2v-4l2-2-2-2V6a2 2 0 0 0-2-2h-2"/></svg>BibTeX</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <figure class="hero">
+      <div class="scene">
+        <img src="media/robot.webp" width="2160" height="994" fetchpriority="high" alt="A robot probes a wooden drawer. The translucent blue twin predicts that the drawer will slide farther than it actually does.">
+        <svg viewBox="0 0 900 414" preserveAspectRatio="none" aria-hidden="true">
+          <g class="observed"><path d="M726 53 658 240"/><circle cx="658" cy="240" r="4.5"/></g>
+          <g class="predicted"><path d="M371 367 483 279"/><circle cx="483" cy="279" r="4.5"/></g>
+        </svg>
+        <span class="tag observed">Observed</span>
+        <span class="tag predicted">Predicted</span>
+      </div>
+      <figcaption><strong>How far will the drawer slide after the robot lets go?</strong> The gap between the predicted and observed motion helps the robot decide what to try next.</figcaption>
+    </figure>
+
+    <section class="narrow" id="abstract">
+      <h2>Abstract</h2>
+      <p>How can a robot predict the response of an unfamiliar object to an action it has never tried? A drawer that resists a pull may slide freely once it starts to move, or it may spring back when released. We introduce <strong>Active Inverse Physics (AIP)</strong>, a framework in which a robot builds a predictive physical digital twin through interaction. The robot simulates probes on competing twins, chooses a probe that tests their predictions and elicits informative motion, and uses the resulting trajectory to fit a new candidate. It accepts a revision only after testing its predictions on a subsequent interaction. Across objects, recurring failures guide revisions to the probing strategy through recursive self-improvement.</p>
+      <p>On 35 simulated household objects, AIP raises the pass rate on held-out action sequences from 6.3% before interaction to <strong>92.0% after four probes</strong> with noise-free measurements. The best of three fixed strategies reaches 86.0% under the same budget. An early change of direction when the handle stalls gives the robot time to verify the resulting twin. On twenty held-out pairs of simulated mechanisms, the revised strategy raises the pass rate from 42.46% to 73.10%. In a real drawer experiment, the AIP twin reproduces the sustained grasp observed during a held-out pull.</p>
+    </section>
+
+    <section id="mechanisms">
+      <h2>What’s behind the handle?</h2>
+      <p class="intro">Four cabinets can look the same when closed. Pulling on the handle reveals how each front moves and which mechanism is hidden inside.</p>
+      <div class="switch" id="cabinet-control" role="group" aria-label="Cabinet view" hidden>
+        <button type="button" data-view="closed" aria-pressed="false">Closed</button>
+        <button type="button" data-view="open" aria-pressed="true">Open</button>
+      </div>
+      <div class="cabinets" id="cabinets">
+        <figure><img src="media/slide.webp" width="580" height="354" alt="A drawer slides forward along straight rails." loading="lazy"><figcaption>Drawer slide</figcaption></figure>
+        <figure><img src="media/hinge.webp" width="580" height="354" alt="A door swings to the side on concealed hinges." loading="lazy"><figcaption>Concealed hinge</figcaption></figure>
+        <figure><img src="media/spring.webp" width="580" height="354" alt="Spring-loaded stays hold the front panel up." loading="lazy"><figcaption>Spring-loaded lid stay</figcaption></figure>
+        <figure><img src="media/catch.webp" width="580" height="354" alt="The panel folds down when a double roller catch releases." loading="lazy"><figcaption>Double roller catch</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>How AIP builds a digital twin</h2>
+      <p class="intro">A useful probe does two things. It tests a prediction the robot has already made and gives it enough motion to fit a better model.</p>
+      <figure>
+        <a class="zoom" href="media/method.webp" aria-label="Enlarge method diagram"><img src="media/method.webp" width="2300" height="1185" loading="lazy" alt="The robot simulates probes, selects one that separates competing predictions, and uses a later observation to check a revision. It validates strategy changes on separate objects."></a>
+      </figure>
+      <ol class="steps">
+        <li><h3>Build candidate twins</h3><p>The robot starts with the object’s bounding box and handle location. Several joint types, axes and sources of resistance could explain what it sees.</p></li>
+        <li><h3>Choose a probe</h3><p>It simulates possible interactions on each twin. A release, for example, can reveal whether a spring pulls the drawer back.</p></li>
+        <li><h3>Test the revision</h3><p>The robot fits a new twin to the measured motion and force. It accepts the fit only if it predicts a later probe better and stays consistent with earlier observations.</p></li>
+      </ol>
+    </section>
+
+    <section id="results">
+      <h2>How much does each probe help?</h2>
+      <p class="intro">We tested 35 MuJoCo objects from seven household families. Each twin faced ten new commands per object across three runs, for a total of 1,050 predictions per strategy.</p>
+      <div class="comparison" aria-labelledby="chart-title">
+        <div class="chart-head">
+          <div>
+            <h3 id="chart-title">Sequence pass rate</h3>
+            <p class="context">Noise-free measurements <span aria-hidden="true">·</span> <span id="cost">4 probes in 7.49 s</span></p>
+          </div>
+          <div id="probe-control" class="switch" role="group" aria-label="Number of probes" hidden>
+            <button type="button" aria-pressed="false" aria-label="0 probes">0</button>
+            <button type="button" aria-pressed="false" aria-label="1 probe">1</button>
+            <button type="button" aria-pressed="false" aria-label="2 probes">2</button>
+            <button type="button" aria-pressed="false" aria-label="3 probes">3</button>
+            <button type="button" aria-pressed="true" aria-label="4 probes">4</button>
+          </div>
+        </div>
+        <div class="bars">
+          <div class="row our" data-rates="6.3 10.3 65.7 91.7 92.0"><span>AIP (hybrid)</span><i><b style="width:92%"></b></i><strong>92.0%</strong></div>
+          <div class="row" data-rates="6.3 10.3 55.4 74.0 86.0"><span>Most frequent sequence</span><i><b style="width:86%"></b></i><strong>86.0%</strong></div>
+          <div class="row" data-rates="6.3 10.3 71.4 84.9 84.9"><span>Fixed diagonal</span><i><b style="width:84.9%"></b></i><strong>84.9%</strong></div>
+          <div class="row" data-rates="6.3 10.3 55.7 84.0 84.0"><span>Fixed outward</span><i><b style="width:84%"></b></i><strong>84.0%</strong></div>
+          <div class="row" data-rates="6.3 8.5 18.6 41.3 57.2"><span>Random</span><i><b style="width:57.2%"></b></i><strong>57.2%</strong></div>
+        </div>
+        <p id="takeaway" aria-live="polite">After four probes, AIP passes 966 of 1,050 sequences. The strongest fixed strategy replays the most frequent sequence from the other six families and passes 86.0%.</p>
+      </div>
+      <details class="narrow">
+        <summary>What counts as a pass?</summary>
+        <p>Across the full sequence, root mean square error (RMSE) must stay within 5 mm for position, 1 N for force and, for hinged parts, 2° for rotation. Motion onset and return must match in type and order, with no extra or missing events and a timing error of at most 0.10 s per event.</p>
+      </details>
+
+      <div class="comparison-table">
+        <h3>Prediction accuracy after four interactions</h3>
+        <p>With noise-free measurements, the single-prompt vanilla agent and AIP pass similar fractions of sequences. AIP predicts position and rotation more accurately. The vanilla agent has a slightly lower force error and higher event F<sub>1</sub>.</p>
+        <table>
+          <caption class="sr-only">Initial and final predictions on 1,050 sequences, with rotation evaluated on 750 hinge sequences.</caption>
+          <thead><tr><th scope="col">Metric</th><th scope="col">Initial twin</th><th scope="col">Vanilla agent</th><th scope="col">AIP</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Position RMSE <span>(mm) ↓</span></th><td>74.577</td><td>7.610</td><td><strong>0.610</strong></td></tr>
+            <tr><th scope="row">Rotation RMSE <span>(°) ↓</span></th><td>20.289</td><td>1.354</td><td><strong>0.022</strong></td></tr>
+            <tr><th scope="row">Force RMSE <span>(N) ↓</span></th><td>9.937</td><td><strong>0.073</strong></td><td>0.075</td></tr>
+            <tr><th scope="row">Event F<sub>1</sub> ↑</th><td>0.579</td><td><strong>0.971</strong></td><td>0.966</td></tr>
+            <tr><th scope="row">Pass rate ↑</th><td>6.3%</td><td>91.4%</td><td><strong>92.0%</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="note">The initial twin uses only the starting observation. Rotation error covers the 750 sequences with hinged parts. Arrows indicate the preferred direction for each metric.</p>
+      </div>
+    </section>
+
+    <section id="drawers">
+      <h2>Two drawers, one initial prediction</h2>
+      <p class="intro">The robot observes the same dimensions and handle position on both simulated drawers. A slow 160 mm pull leaves them just <strong>5.2 mm</strong> apart. Pulling the same distance in 0.28 s widens that gap to <strong>69.2 mm</strong>.</p>
+      <figure>
+        <a class="zoom" href="media/drawer-traces.webp" aria-label="Enlarge drawer trajectories"><img src="media/drawer-traces.webp" width="2300" height="936" loading="lazy" alt="Two slow-pull displacement traces overlap. The fast-pull traces separate after release, with the fitted twins tracking the two different stopping positions."></a>
+        <figcaption>After four probes, position RMSE on the fast pull falls from 36.14 to 3.29 mm for drawer A and from 82.04 to 0.72 mm for drawer B. Both are within the 5 mm position tolerance.</figcaption>
+      </figure>
+    </section>
+
+    <section class="transfer" id="transfer">
+      <h2>When should the robot change direction?</h2>
+      <div class="split">
+        <div>
+          <p>We used failures on earlier objects to revise the probing strategy and tested each change on separate validation objects. The revised strategy turns after the first stall, leaving time to verify the new fit. On 20 held-out pairs of simulated mechanisms, the final pass rate rose from <strong>42.46% (π₂) to 73.10% (π₅)</strong>.</p>
+          <p>That rule has limits. A single search also found an early turn and reached 74.05%. On the original household objects, the revised strategy reduced the pass rate from 89.49% to 84.60%.</p>
+        </div>
+        <figure>
+          <a class="zoom" href="media/probe-timing.webp" aria-label="Enlarge the probe timing comparison"><img src="media/probe-timing.webp" width="1500" height="943" loading="lazy" alt="On one inclined slider, the original strategy discovers motion on the last probe. Turning after one stall reveals motion on probe two and enables verification on probe three."></a>
+          <figcaption>One inclined slider under low noise. Each count shows how many of ten held-out sequences the accepted twin passes.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="real">
+      <h2>A real drawer pull</h2>
+      <p class="intro">After three interactions per method, we ran the same new command on a real drawer and in both digital twins. The real gripper held on throughout the pull. Only the AIP twin reproduced that sustained grasp.</p>
+      <div class="triptych">
+        <figure><a class="zoom" href="media/pull-real.webp" aria-label="Enlarge real drawer"><img src="media/pull-real.webp" width="671" height="460" loading="lazy" alt="The real gripper holds the handle of the open drawer."></a><figcaption><strong>Real drawer</strong>Grasp maintained</figcaption></figure>
+        <figure><a class="zoom" href="media/pull-vanilla.webp" aria-label="Enlarge vanilla agent simulation"><img src="media/pull-vanilla.webp" width="671" height="460" loading="lazy" alt="A visible gap separates the simulated gripper and the handle in the vanilla agent’s twin."></a><figcaption><strong>Vanilla agent</strong>Contact lost</figcaption></figure>
+        <figure><a class="zoom" href="media/pull-aip.webp" aria-label="Enlarge AIP simulation"><img src="media/pull-aip.webp" width="671" height="460" loading="lazy" alt="The AIP twin keeps the gripper on the drawer handle throughout the pull."></a><figcaption><strong>AIP</strong>Grasp maintained</figcaption></figure>
+      </div>
+      <p class="note">This qualitative comparison covers one held-out pull on one real drawer.</p>
+    </section>
+
+    <section id="bibtex" class="narrow">
+      <div class="citation-head">
+        <h2>BibTeX</h2>
+        <button type="button" id="copy" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></svg><span>Copy</span></button>
+      </div>
+      <pre><code id="citation">@misc{fang2026activeinversephysics,
+  title = {Active Inverse Physics: Building Predictive Physical Digital Twins through Robot Interaction},
+  author = {Fang, Shuangkang and Xu, Chenyi and Li, Chengtai and Jiang, Minchao and Zhu, Wentao},
+  year = {2026},
+  howpublished = {Project page},
+  url = {https://active-inverse-physics.github.io/}
+}</code></pre>
+      <span class="sr-only" id="copy-status" role="status"></span>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p><a href="https://github.com/ChenyiXu04/Active-Inverse-Physics">Drawer code ↗</a> covers a standalone MuJoCo drawer experiment.</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+  <dialog aria-label="Enlarged figure" id="viewer">
+    <button type="button" aria-label="Close figure" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <div class="viewport"><img alt=""></div>
+  </dialog>
+</body>
+</html>
