@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script defer src="project.js?v=2"></script>
 </head>
 <body id="top">
@@ -88,14 +88,7 @@
     </figure>
 
     <section id="abstract">
-      <div class="abstract-head">
-        <h2>Abstract</h2>
-        <nav class="actions" aria-label="Page sections">
-          <a href="#method">Method</a>
-          <a href="#results">Results</a>
-          <a href="#bibtex">BibTeX</a>
-        </nav>
-      </div>
+      <h2>Abstract</h2>
       <p>How can a robot predict the response of an unfamiliar object to an action it has never tried? A drawer that resists a pull may slide freely once it starts to move, or it may spring back when released. We introduce <strong>Active Inverse Physics (AIP)</strong>, a framework in which a robot builds a predictive physical digital twin through interaction. The robot simulates probes on competing twins, chooses a probe that tests their predictions and elicits informative motion, and uses the resulting trajectory to fit a new candidate. It accepts a revision only after testing its predictions on a subsequent interaction. Across objects, recurring failures guide revisions to the probing strategy through recursive self-improvement.</p>
       <p>On 35 simulated household objects, AIP raises the pass rate on held-out action sequences from 6.3% before interaction to <strong>92.0% after four probes</strong> with noise-free measurements. The best of three fixed strategies reaches 86.0% under the same budget. An early change of direction when the handle stalls gives the robot time to verify the resulting twin. On twenty held-out pairs of simulated mechanisms, the revised strategy raises the pass rate from 42.46% to 73.10%. In a real drawer experiment, the AIP twin reproduces the sustained grasp observed during a held-out pull.</p>
     </section>
