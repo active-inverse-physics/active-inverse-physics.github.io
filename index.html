@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="project.js?v=2"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="project.js?v=3"></script>
 </head>
 <body id="top">
   <a class="skip" href="#abstract">Skip to abstract</a>
@@ -57,10 +57,30 @@
     </div>
   </header>
   <main class="wrap">
-    <figure class="hero">
+    <div class="film" id="video">
+      <video controls playsinline preload="none" width="1920" height="1080"
+             aria-label="Active Inverse Physics project video"
+             poster="media/overview.webp" src="media/overview.mp4">
+        <track kind="captions" src="media/overview.en.vtt" srclang="en" label="English" default>
+        <track kind="subtitles" src="media/overview.zh.vtt" srclang="zh-Hans" label="简体中文">
+        <a href="media/overview.mp4">Watch the project video (MP4)</a>
+      </video>
+      <button class="play-film" type="button" hidden aria-label="Play project video, 2 minutes 13 seconds">
+        <svg viewBox="0 0 24 24" class="filled" aria-hidden="true"><path d="M6 4.2a1.2 1.2 0 0 1 1.8-1l13 7.8a1.2 1.2 0 0 1 0 2l-13 7.8a1.2 1.2 0 0 1-1.8-1z"/></svg>
+        <span aria-hidden="true">2:13</span>
+      </button>
+    </div>
+
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <p>How can a robot predict the response of an unfamiliar object to an action it has never tried? A drawer that resists a pull may slide freely once it starts to move, or it may spring back when released. We introduce <strong>Active Inverse Physics (AIP)</strong>, a framework in which a robot builds a predictive physical digital twin through interaction. The robot simulates probes on competing twins, chooses a probe that tests their predictions and elicits informative motion, and uses the resulting trajectory to fit a new candidate. It accepts a revision only after testing its predictions on a subsequent interaction. Across objects, recurring failures guide revisions to the probing strategy through recursive self-improvement.</p>
+      <p>On 35 simulated household objects, AIP raises the pass rate on held-out action sequences from 6.3% before interaction to <strong>92.0% after four probes</strong> with noise-free measurements. The best of three fixed strategies reaches 86.0% under the same budget. An early change of direction when the handle stalls gives the robot time to verify the resulting twin. On twenty held-out pairs of simulated mechanisms, the revised strategy raises the pass rate from 42.46% to 73.10%. In a real drawer experiment, the AIP twin reproduces the sustained grasp observed during a held-out pull.</p>
+    </section>
+
+    <figure class="mechanism-demo">
       <div class="overview">
         <div class="scene">
-          <img src="media/robot.webp" width="2160" height="994" fetchpriority="high" alt="A robot probes a wooden drawer. The translucent blue twin predicts that the drawer will slide farther than it actually does.">
+          <img src="media/robot.webp" width="2160" height="994" loading="lazy" alt="A robot probes a wooden drawer. The translucent blue twin predicts that the drawer will slide farther than it actually does.">
           <svg viewBox="0 0 900 414" preserveAspectRatio="none" aria-hidden="true">
             <g class="observed"><path d="M726 53 658 240"/><circle cx="658" cy="240" r="4.5"/></g>
             <g class="predicted"><path d="M371 367 483 279"/><circle cx="483" cy="279" r="4.5"/></g>
@@ -77,21 +97,15 @@
             </div>
           </div>
           <div class="cabinets" id="cabinets">
-            <figure><img src="media/slide.webp" width="580" height="354" alt="A drawer slides forward along straight rails."><figcaption>Drawer slide</figcaption></figure>
-            <figure><img src="media/hinge.webp" width="580" height="354" alt="A door swings to the side on concealed hinges."><figcaption>Concealed hinge</figcaption></figure>
-            <figure><img src="media/spring.webp" width="580" height="354" alt="Spring-loaded stays hold the front panel up."><figcaption>Spring-loaded lid stay</figcaption></figure>
-            <figure><img src="media/catch.webp" width="580" height="354" alt="The panel folds down when a double roller catch releases."><figcaption>Double roller catch</figcaption></figure>
+            <figure><img src="media/slide.webp" width="580" height="354" loading="lazy" alt="A drawer slides forward along straight rails."><figcaption>Drawer slide</figcaption></figure>
+            <figure><img src="media/hinge.webp" width="580" height="354" loading="lazy" alt="A door swings to the side on concealed hinges."><figcaption>Concealed hinge</figcaption></figure>
+            <figure><img src="media/spring.webp" width="580" height="354" loading="lazy" alt="Spring-loaded stays hold the front panel up."><figcaption>Spring-loaded lid stay</figcaption></figure>
+            <figure><img src="media/catch.webp" width="580" height="354" loading="lazy" alt="The panel folds down when a double roller catch releases."><figcaption>Double roller catch</figcaption></figure>
           </div>
         </div>
       </div>
       <figcaption><strong>One handle, four possible mechanisms.</strong> A robot pulls on the handle, compares the motion with its prediction and uses the difference to choose the next probe.</figcaption>
     </figure>
-
-    <section id="abstract">
-      <h2>Abstract</h2>
-      <p>How can a robot predict the response of an unfamiliar object to an action it has never tried? A drawer that resists a pull may slide freely once it starts to move, or it may spring back when released. We introduce <strong>Active Inverse Physics (AIP)</strong>, a framework in which a robot builds a predictive physical digital twin through interaction. The robot simulates probes on competing twins, chooses a probe that tests their predictions and elicits informative motion, and uses the resulting trajectory to fit a new candidate. It accepts a revision only after testing its predictions on a subsequent interaction. Across objects, recurring failures guide revisions to the probing strategy through recursive self-improvement.</p>
-      <p>On 35 simulated household objects, AIP raises the pass rate on held-out action sequences from 6.3% before interaction to <strong>92.0% after four probes</strong> with noise-free measurements. The best of three fixed strategies reaches 86.0% under the same budget. An early change of direction when the handle stalls gives the robot time to verify the resulting twin. On twenty held-out pairs of simulated mechanisms, the revised strategy raises the pass rate from 42.46% to 73.10%. In a real drawer experiment, the AIP twin reproduces the sustained grasp observed during a held-out pull.</p>
-    </section>
 
     <section id="method">
       <h2>Building a predictive twin</h2>

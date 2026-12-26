@@ -56,7 +56,16 @@ sup, sub { line-height: 0; font-size: .7em }
 .resource { padding: 9px 18px; border-radius: 30px; white-space: nowrap; background: #edf0f3; color: #475565; font-size: 15px; font-weight: 600; line-height: 1.4 }
 .resource small { font-size: .8em; font-weight: 510; color: var(--muted) }
 
+/* Project film. The native controls take over on the first play. */
+.film { position: relative; max-width: 860px; margin-inline: auto }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--ink) }
+.play-film { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 12px }
+.play-film svg { width: clamp(50px, 7vw, 74px); height: auto; padding: clamp(13px, 1.9vw, 20px); background: #fffffff5; color: var(--accent); border-radius: 50%; box-shadow: 0 3px 18px #10232938 }
+.play-film:hover svg { background: white; color: #054f51 }
+.play-film span { position: absolute; right: 12px; bottom: 12px; padding: 2px 8px; color: white; font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; border-radius: 5px; background: #101b25de }
+
 /* One illustration with an interactive comparison of mechanisms */
+.mechanism-demo { margin: 30px auto 0 }
 .overview { display: grid; grid-template-columns: 1.85fr 1fr; gap: 30px; align-items: center }
 .scene { position: relative; border-radius: 12px; overflow: hidden; background: #f5f5f5 }
 .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
@@ -77,7 +86,7 @@ sup, sub { line-height: 0; font-size: .7em }
 .cabinets img { aspect-ratio: 580/354; object-fit: contain; max-height: 105px; width: 100% }
 .cabinets figcaption { margin: 3px 0 0; color: var(--body); font-size: 13px; line-height: 1.35; font-weight: 550; text-align: center }
 figcaption, .note { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.55; text-wrap: pretty }
-.hero > figcaption { font-size: 15px; text-align: center; max-width: 845px; margin: 14px auto 0; text-wrap: balance }
+.mechanism-demo > figcaption { font-size: 15px; text-align: center; max-width: 845px; margin: 14px auto 0; text-wrap: balance }
 
 /* Body, figures and text share a single reading column. */
 main > section { max-width: var(--reading); margin: 48px auto 0 }
@@ -103,12 +112,10 @@ p + p { margin-top: 12px }
 /* Interactive probe comparison and fixed four-probe benchmark */
 #results { max-width: var(--wide) }
 #results > :is(h2,.intro,details) { max-width: var(--reading); margin-inline: auto }
-.results-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 30px; align-items: start }
+.results-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 44px; align-items: start }
 .results-grid h3 { font-size: 18px; line-height: 1.35; font-weight: 640; letter-spacing: -.025em }
-.comparison { background: var(--fog); border-radius: 12px; padding: 21px 24px 18px }
-.comparison-table { padding: 21px 0 0 }
 .context { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 2px; font-variant-numeric: tabular-nums }
-#probe-control { flex: none }
+#probe-control { flex: none; background: transparent; border: 1px solid var(--line) }
 #probe-control::before { content: "Probes"; padding: 0 7px; font-size: 12px; font-weight: 560 }
 .bars { display: grid; gap: 15px; margin: 23px auto 20px }
 .row { display: grid; grid-template-columns: 160px 1fr 50px; align-items: center; gap: 10px; font-size: 13.5px; letter-spacing: -.014em; font-weight: 500; line-height: 1.4 }
@@ -128,9 +135,8 @@ thead th { font-weight: 630; border-top: 1px solid #acb7bf; color: var(--ink) }
 tbody th { font-weight: 500 }
 tr th:first-child { text-align: left; padding-left: 0 }
 th span { white-space: nowrap }
-tr > :last-child { background: var(--tint); color: var(--accent) }
+tr > :last-child { color: var(--accent) }
 td strong { font-weight: 730; color: inherit }
-.comparison-table .note { margin-top: 12px; text-align: left }
 
 /* Case studies */
 #drawers figcaption, .split figcaption { text-align: center; text-wrap: balance }
@@ -170,7 +176,6 @@ dialog button:hover { color: var(--accent) }
   .cabinet-heading { gap: 5px; margin-bottom: 6px; padding-bottom: 6px }
   #cabinet-control button { min-width: 48px; padding-inline: 7px }
   .results-grid { gap: 20px }
-  .comparison { padding-inline: 18px }
   #probe-control button { min-width: 29px; padding-inline: 7px }
   th, td { padding-inline: 7px }
 }
@@ -180,8 +185,6 @@ dialog button:hover { color: var(--accent) }
   .authors { gap: 2px 16px; font-size: 16px }
   .affiliations { font-size: 13.5px; gap: 1px 16px }
   .results-grid { grid-template-columns: 1fr; gap: 24px }
-  .comparison-table { padding: 0 }
-  .comparison { padding: 19px 22px }
   #probe-control button { min-width: 36px }
   #takeaway { min-height: 0 }
   table { font-size: 14px }
@@ -200,7 +203,7 @@ dialog button:hover { color: var(--accent) }
   .cabinets { grid-template-columns: repeat(4,1fr); gap: 10px }
   .cabinets img { max-height: 12vw }
   .cabinets figcaption { font-size: 13px }
-  .hero > figcaption { font-size: 14px; margin-top: 16px }
+  .mechanism-demo > figcaption { font-size: 14px; margin-top: 16px }
 }
 @media (max-width: 740px) {
   .wrap { width: calc(100% - 36px) }
@@ -213,7 +216,9 @@ dialog button:hover { color: var(--accent) }
   .resources { gap: 8px }
   .resource { padding: 9px 12px; font-size: 14px; gap: 6px }
   .resource > span { gap: 6px }
-  .scene { border-radius: 9px }
+  .film video, .play-film, .scene { border-radius: 9px }
+  .mechanism-demo { margin-top: 22px }
+  .play-film span { font-size: 12px; right: 8px; bottom: 8px }
   .tag { line-height: 1.4; padding: .2em .65em; border-width: .8px }
   main > section { margin-top: 36px }
   #abstract { margin-top: 28px }
@@ -225,7 +230,6 @@ dialog button:hover { color: var(--accent) }
   .steps li { padding-top: 10px }
   .steps p { margin-top: 3px }
   .steps h3 { font-size: 16px }
-  .comparison { padding: 17px 16px }
   .split { grid-template-columns: 1fr; gap: 16px; padding: 24px 0 }
   .split p { font-size: 15.5px }
   .split figure { max-width: 460px; margin: auto }
@@ -252,7 +256,7 @@ dialog button:hover { color: var(--accent) }
   .cabinets { grid-template-columns: 1fr 1fr; gap: 12px }
   .cabinets img { max-height: 21vw }
   .cabinets figcaption { font-size: 12.5px }
-  .hero > figcaption { text-align: left; text-wrap: pretty }
+  .mechanism-demo > figcaption { text-align: left; text-wrap: pretty }
   .cabinet-heading { margin-bottom: 10px }
   .chart-head { align-items: flex-start; flex-direction: column }
   #probe-control { width: 100%; justify-content: space-between }

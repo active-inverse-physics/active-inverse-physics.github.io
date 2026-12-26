@@ -1,0 +1,138 @@
+WEBVTT
+
+00:00.400 --> 00:03.660
+This is Active Inverse Physics.
+
+00:04.200 --> 00:06.550
+Can a robot predict what happens
+
+00:06.620 --> 00:08.910
+on a pull it’s never tried?
+
+00:09.130 --> 00:11.840
+Some approaches use appearance alone
+
+00:11.920 --> 00:14.810
+to predict how an object moves.
+
+00:15.270 --> 00:18.020
+These two cabinets look identical.
+
+00:18.830 --> 00:20.850
+Can you tell how they open?
+
+00:22.080 --> 00:24.110
+Let’s pull both handles.
+
+00:24.250 --> 00:26.550
+One drawer slides out.
+
+00:26.640 --> 00:28.890
+The other bin tilts out.
+
+00:29.340 --> 00:31.140
+Even two sliding drawers
+
+00:31.220 --> 00:34.370
+can respond differently to a fast pull.
+
+00:35.090 --> 00:37.460
+We build several digital twins.
+
+00:37.530 --> 00:41.410
+Each offers a different
+explanation for the resistance.
+
+00:42.050 --> 00:45.900
+We simulate possible actions on each twin.
+
+00:45.970 --> 00:49.500
+Here, their predictions
+split when we let go.
+
+00:50.100 --> 00:51.800
+The robot tries that action
+
+00:51.870 --> 00:54.310
+and compares the motion
+with each prediction.
+
+00:56.050 --> 00:58.060
+We fit a new twin.
+
+00:58.130 --> 01:02.880
+Before we accept it, it has to predict
+the next interaction better.
+
+01:03.120 --> 01:04.590
+Remember that fast pull?
+
+01:04.660 --> 01:06.940
+We kept it out of the fitting process.
+
+01:07.080 --> 01:09.690
+After four probes, both position errors
+
+01:09.760 --> 01:11.780
+fell below five millimetres.
+
+01:12.070 --> 01:14.530
+Across thirty-five simulated objects,
+
+01:14.600 --> 01:18.910
+we test motion, force,
+and the timing of events.
+
+01:19.070 --> 01:22.400
+Without noise, four probes
+raised the pass rate
+
+01:22.470 --> 01:24.890
+from six percent to ninety-two.
+
+01:25.080 --> 01:28.880
+The best fixed strategy
+reached eighty-six percent.
+
+01:29.100 --> 01:32.870
+Here, the slider barely moves
+until probe four.
+
+01:33.100 --> 01:36.790
+Turn earlier, and it moves on probe two.
+
+01:36.860 --> 01:38.880
+There’s time to test the fit.
+
+01:39.060 --> 01:42.250
+On twenty unseen pairs,
+the pass rate rose
+
+01:42.320 --> 01:44.890
+from forty-two to seventy-three percent.
+
+01:45.080 --> 01:48.810
+But on the original household objects,
+it fell.
+
+01:49.040 --> 01:52.850
+On a real drawer,
+each method gets three probes.
+
+01:53.120 --> 01:54.800
+Watch the grip.
+
+01:55.190 --> 01:57.880
+The vanilla twin loses contact.
+
+01:58.110 --> 02:01.080
+The AIP twin keeps its grip,
+
+02:01.150 --> 02:02.940
+just like the real robot.
+
+02:03.670 --> 02:06.120
+Choose a revealing action early.
+
+02:06.190 --> 02:08.280
+Leave time to test what you learned.

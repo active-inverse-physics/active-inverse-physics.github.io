@@ -1,5 +1,27 @@
 'use strict';
 
+const film = document.querySelector('.film video');
+const playFilm = document.querySelector('.play-film');
+film.controls = false;
+playFilm.hidden = false;
+function showControls() {
+  playFilm.hidden = true;
+  film.controls = true;
+}
+playFilm.addEventListener('click', () => {
+  showControls();
+  film.focus({ preventScroll: true });
+  film.play().catch(() => {
+    // Permit a retry from the poster if playback was blocked or interrupted.
+    if (!film.error && film.paused) {
+      film.controls = false;
+      playFilm.hidden = false;
+      playFilm.focus({ preventScroll: true });
+    }
+  });
+});
+film.addEventListener('play', showControls, { once: true });
+
 function buttonGroup(id, onSelect) {
   const group = document.getElementById(id);
   const buttons = group.querySelectorAll('button');
