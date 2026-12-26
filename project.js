@@ -9,6 +9,13 @@ function showControls() {
   film.controls = true;
 }
 playFilm.addEventListener('click', () => {
+  // Also prefer the smaller stream on a metered or slow desktop connection.
+  const network = navigator.connection;
+  const poster = performance.getEntriesByName(film.poster)[0];
+  const slowPoster = poster?.transferSize > 0 && poster.duration > 1000;
+  if (network?.saveData || ['slow-2g', '2g', '3g'].includes(network?.effectiveType) || slowPoster) {
+    film.src = film.querySelector('source[media]').src;
+  }
   showControls();
   film.focus({ preventScroll: true });
   film.play().catch(() => {
