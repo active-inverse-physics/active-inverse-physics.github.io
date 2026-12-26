@@ -14,6 +14,7 @@
   --fog: #f5f7f8;
   --wide: 1080px;
   --reading: 960px;
+  --feature: 860px;
 }
 * { box-sizing: border-box }
 html { scroll-behavior: smooth; scroll-padding-top: 28px }
@@ -57,16 +58,21 @@ sup, sub { line-height: 0; font-size: .7em }
 .resource small { font-size: .8em; font-weight: 510; color: var(--muted) }
 
 /* Project film. The native controls take over on the first play. */
-.film { position: relative; max-width: 860px; margin-inline: auto }
+.film { position: relative; max-width: var(--feature); margin-inline: auto }
 .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: var(--ink) }
 .play-film { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 12px }
 .play-film svg { width: clamp(50px, 7vw, 74px); height: auto; padding: clamp(13px, 1.9vw, 20px); background: #fffffff5; color: var(--accent); border-radius: 50%; box-shadow: 0 3px 18px #10232938 }
 .play-film:hover svg { background: white; color: #054f51 }
 .play-film span { position: absolute; right: 12px; bottom: 12px; padding: 2px 8px; color: white; font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; border-radius: 5px; background: #101b25de }
 
+.film-options { display: flex; justify-content: flex-end; max-width: var(--feature); margin: 5px auto 0 }
+.film-options select { font: 500 13px/1.4 Inter, system-ui, sans-serif; height: 30px; cursor: pointer; color: var(--muted); background: transparent; border: 0 }
+.film-options select:hover { color: var(--accent) }
+.film-options:not([hidden]) + #abstract { margin-top: 8px }
+
 /* One illustration with an interactive comparison of mechanisms */
-.mechanism-demo { margin: 30px auto 0 }
-.overview { display: grid; grid-template-columns: 1.85fr 1fr; gap: 30px; align-items: center }
+.mechanism-demo { max-width: var(--feature); margin: 28px auto 0 }
+.overview { display: grid; grid-template-columns: 1.7fr 1fr; gap: 22px; align-items: center }
 .scene { position: relative; border-radius: 12px; overflow: hidden; background: #f5f5f5 }
 .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .scene path { stroke-width: 1.35; stroke: currentColor }
@@ -79,18 +85,18 @@ sup, sub { line-height: 0; font-size: .7em }
 .switch button:hover { color: var(--ink); background: #dce6e7 }
 .switch [aria-pressed=true], .switch [aria-pressed=true]:hover { color: white; background: var(--accent) }
 .cabinet-heading, .chart-head, .citation-head, footer { display: flex; gap: 12px; align-items: center; justify-content: space-between }
-.cabinet-heading { border-bottom: 1px solid var(--line); padding-bottom: 9px; margin-bottom: 10px }
-.cabinet-heading h2 { font-size: clamp(16px,1.62vw,19px); font-weight: 630; letter-spacing: -.03em; line-height: 1.25 }
-#cabinet-control button { min-width: 56px }
-.cabinets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px }
-.cabinets img { aspect-ratio: 580/354; object-fit: contain; max-height: 105px; width: 100% }
+.cabinet-heading { gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 6px; margin-bottom: 7px }
+.cabinet-heading h2 { font-size: 17px; font-weight: 630; letter-spacing: -.03em; line-height: 1.25 }
+#cabinet-control button { min-width: 50px; padding-inline: 7px }
+.cabinets { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px }
+.cabinets img { aspect-ratio: 580/354; object-fit: contain; max-height: 82px; width: 100% }
 .cabinets figcaption { margin: 3px 0 0; color: var(--body); font-size: 13px; line-height: 1.35; font-weight: 550; text-align: center }
 figcaption, .note { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.55; text-wrap: pretty }
 .mechanism-demo > figcaption { font-size: 15px; text-align: center; max-width: 845px; margin: 14px auto 0; text-wrap: balance }
 
 /* Body, figures and text share a single reading column. */
 main > section { max-width: var(--reading); margin: 48px auto 0 }
-#abstract { max-width: 860px; margin-top: 34px; font-size: 16px; line-height: 1.68 }
+#abstract { max-width: var(--feature); margin-top: 34px; font-size: 16px; line-height: 1.68 }
 section h2 { font-size: clamp(24px,2.4vw,30px); line-height: 1.24; font-weight: 680; letter-spacing: -.039em; text-wrap: balance }
 section > h2, .citation-head h2 { display: flex; gap: 18px; align-items: center; margin: 0 0 14px }
 section > h2:after, .citation-head h2:after { content: ""; height: 1px; flex: 1; background: var(--line) }
@@ -110,16 +116,18 @@ p + p { margin-top: 12px }
 .steps p { font-size: 14.5px; line-height: 1.55; margin-top: 6px }
 
 /* Interactive probe comparison and fixed four-probe benchmark */
-#results { max-width: var(--wide) }
-#results > :is(h2,.intro,details) { max-width: var(--reading); margin-inline: auto }
-.results-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 44px; align-items: start }
+.results-grid {
+  --line: #c8e0dc;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px;
+  padding: 22px 24px 20px; border-radius: 12px; background: var(--tint);
+}
 .results-grid h3 { font-size: 18px; line-height: 1.35; font-weight: 640; letter-spacing: -.025em }
 .context { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 2px; font-variant-numeric: tabular-nums }
-#probe-control { flex: none; background: transparent; border: 1px solid var(--line) }
+#probe-control { flex: none; background: #ffffffb3; border: 1px solid var(--line) }
 #probe-control::before { content: "Probes"; padding: 0 7px; font-size: 12px; font-weight: 560 }
 .bars { display: grid; gap: 15px; margin: 23px auto 20px }
 .row { display: grid; grid-template-columns: 160px 1fr 50px; align-items: center; gap: 10px; font-size: 13.5px; letter-spacing: -.014em; font-weight: 500; line-height: 1.4 }
-.row i, .row b { display: block; height: 11px; border-radius: 3px; background: #e3e9ee }
+.row i, .row b { display: block; height: 11px; border-radius: 3px; background: #d7e8e6 }
 .row b { background: #8fa7b6; transition: width .35s ease }
 .row strong { font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums }
 .our b { background: var(--accent) }
@@ -130,7 +138,7 @@ details { margin-top: 12px; font-size: 14px }
 summary { cursor: pointer; color: var(--accent); font-weight: 570; padding: 4px 0 }
 details p { margin-top: 4px }
 table { margin-top: 12px; border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; font-size: 13.5px; line-height: 1.45; letter-spacing: -.012em }
-th, td { padding: 5.5px 10px; border-bottom: 1px solid var(--line) }
+th, td { padding: 5.5px 6px; border-bottom: 1px solid var(--line) }
 thead th { font-weight: 630; border-top: 1px solid #acb7bf; color: var(--ink) }
 tbody th { font-weight: 500 }
 tr th:first-child { text-align: left; padding-left: 0 }
@@ -169,13 +177,9 @@ dialog button:hover { color: var(--accent) }
 .viewport img { width: auto; max-height: 80dvh; max-width: max(875px, 90vw) }
 
 @media (max-width: 1060px) {
-  .overview { gap: 22px; grid-template-columns: 1.8fr 1fr }
-  .cabinets { gap: 9px 8px }
-  .cabinets img { max-height: 9vw }
   .cabinets figcaption { font-size: 12px }
   .cabinet-heading { gap: 5px; margin-bottom: 6px; padding-bottom: 6px }
   #cabinet-control button { min-width: 48px; padding-inline: 7px }
-  .results-grid { gap: 20px }
   #probe-control button { min-width: 29px; padding-inline: 7px }
   th, td { padding-inline: 7px }
 }
@@ -184,7 +188,8 @@ dialog button:hover { color: var(--accent) }
   .mast { padding: 30px 0 22px }
   .authors { gap: 2px 16px; font-size: 16px }
   .affiliations { font-size: 13.5px; gap: 1px 16px }
-  .results-grid { grid-template-columns: 1fr; gap: 24px }
+  .results-grid { grid-template-columns: 1fr; gap: 22px }
+  .comparison-table { padding-top: 20px; border-top: 1px solid var(--line) }
   #probe-control button { min-width: 36px }
   #takeaway { min-height: 0 }
   table { font-size: 14px }
@@ -223,6 +228,7 @@ dialog button:hover { color: var(--accent) }
   main > section { margin-top: 36px }
   #abstract { margin-top: 28px }
   .intro { margin-bottom: 14px }
+  .results-grid { padding: 18px 16px; border-radius: 9px }
   section > h2 { margin-bottom: 10px }
   section:not(#real) .zoom:after { content: "Tap to enlarge"; position: static; width: auto; height: auto; background: none; color: var(--accent); font-size: 12px; padding-top: 6px; opacity: 1; border-radius: 0 }
   #method figure { margin: 14px auto }
@@ -258,6 +264,7 @@ dialog button:hover { color: var(--accent) }
   .cabinets figcaption { font-size: 12.5px }
   .mechanism-demo > figcaption { text-align: left; text-wrap: pretty }
   .cabinet-heading { margin-bottom: 10px }
+  .results-grid { padding-inline: 12px }
   .chart-head { align-items: flex-start; flex-direction: column }
   #probe-control { width: 100%; justify-content: space-between }
   #probe-control button { min-width: 0; flex: 1; padding-inline: 0; font-size: 14px }
@@ -282,6 +289,8 @@ dialog button:hover { color: var(--accent) }
   .authors { font-size: 14px; gap: 2px 10px }
   #cabinet-control button { min-width: 48px; padding-inline: 6px }
   .cabinet-heading h2 { font-size: 16px }
+  .results-grid { padding-inline: 9px }
+  th, td { padding-inline: 2px }
   .cabinets figcaption { font-size: 12px }
   .triptych figcaption { font-size: 11px }
 }

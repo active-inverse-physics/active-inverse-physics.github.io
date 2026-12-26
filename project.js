@@ -8,26 +8,42 @@ function showControls() {
   playFilm.hidden = true;
   film.controls = true;
 }
-playFilm.addEventListener('click', () => {
-  // Also prefer the smaller stream on a metered or slow desktop connection.
-  const network = navigator.connection;
-  const poster = performance.getEntriesByName(film.poster)[0];
-  const slowPoster = poster?.transferSize > 0 && poster.duration > 1000;
-  if (network?.saveData || ['slow-2g', '2g', '3g'].includes(network?.effectiveType) || slowPoster) {
-    film.src = film.querySelector('source[media]').src;
-  }
+function playVideo() {
   showControls();
-  film.focus({ preventScroll: true });
   film.play().catch(() => {
-    // Permit a retry from the poster if playback was blocked or interrupted.
-    if (!film.error && film.paused) {
+    if (!film.error && film.paused && !film.currentTime) {
       film.controls = false;
       playFilm.hidden = false;
       playFilm.focus({ preventScroll: true });
     }
   });
+}
+playFilm.addEventListener('click', () => {
+  playVideo();
+  film.focus({ preventScroll: true });
 });
 film.addEventListener('play', showControls, { once: true });
+
+// The original contains its own rendered captions. Only the two alternate
+// encodes use browser tracks. Never switch versions based on the connection.
+const version = document.getElementById('film-version');
+const captions = document.getElementById('film-captions');
+version.value = film.getAttribute('src');
+version.parentElement.hidden = false;
+version.addEventListener('change', () => {
+  const position = film.ended ? 0 : film.currentTime;
+  const resume = !film.paused && !film.ended;
+  film.querySelectorAll('track').forEach(track => track.remove());
+  film.src = version.value;
+  if (version.selectedIndex !== 0) {
+    film.append(captions.content.cloneNode(true));
+  }
+  if (position > 0) {
+    film.preload = 'metadata';
+    film.currentTime = position;
+  }
+  if (resume) playVideo();
+});
 
 function buttonGroup(id, onSelect) {
   const group = document.getElementById(id);
