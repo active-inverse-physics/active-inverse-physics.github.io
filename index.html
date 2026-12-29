@@ -20,6 +20,8 @@
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=6">
   <script defer src="project.js?v=5"></script>
+  <link rel="stylesheet" href="explorer/explorer.css">
+  <script type="module" src="explorer/explorer.js"></script>
 </head>
 <body id="top">
   <a class="skip" href="#abstract">Skip to abstract</a>
@@ -127,6 +129,66 @@
         <li><h3>Choose a probe</h3><p>The robot simulates actions that distinguish the models. Releasing a drawer can reveal whether a spring pulls it back.</p></li>
         <li><h3>Verify the fit</h3><p>A new fit must improve the prediction on a later probe while staying consistent with earlier observations.</p></li>
       </ol>
+    </section>
+
+    <section id="explore" aria-labelledby="explore-title">
+      <h2 id="explore-title">Explore the asset library</h2>
+      <p class="intro" id="explore-help">Select an object from the asset library to watch the simulated gripper move it.</p>
+      <div class="explorer">
+        <div class="experiment" hidden>
+          <div class="experiment-head">
+            <h3 id="asset-name" aria-live="polite">Hinged lid</h3>
+            <div class="switch" role="group" aria-label="Display mode">
+              <button type="button" aria-pressed="true" data-mode="model">3D model</button>
+              <button type="button" aria-pressed="false" data-mode="clip">Robot grasp</button>
+            </div>
+          </div>
+          <div class="model-stage">
+            <img class="model-still" alt="" src="explorer/128.webp" width="316" height="196" loading="lazy">
+            <canvas aria-hidden="true"></canvas>
+            <svg class="joint-path" aria-hidden="true" hidden>
+              <polyline/><circle r="3.5"/><circle r="3.5"/>
+            </svg>
+            <span class="grip" aria-hidden="true" hidden></span>
+          </div>
+          <div class="joint-tools" hidden>
+            <button type="button" class="animate" aria-label="Play joint motion" title="Play joint motion">
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="filled"><path d="M6 3.8a1 1 0 0 1 1.5-.87l14 8.2a1 1 0 0 1 0 1.74l-14 8.2A1 1 0 0 1 6 20.2z"/></svg>
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="filled" hidden><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+            </button>
+            <input id="joint-position" type="range" aria-label="Joint position" aria-describedby="explore-help" step="any">
+            <output for="joint-position" aria-live="off"></output>
+            <button type="button" class="home-view" aria-label="Reset model and view" title="Reset model and view">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 9.8a8.7 8.7 0 1 1 .8 6.6"/></svg>
+            </button>
+          </div>
+          <div class="grasp" hidden>
+            <video controls playsinline muted loop preload="none" width="768" height="432"></video>
+            <a hidden>Open the recorded grasp</a>
+          </div>
+        </div>
+        <div class="asset-choices" role="group" aria-label="Choose a mechanism">
+          <a href="explorer/128.mp4" data-asset="128">
+            <img src="explorer/128.webp" alt="" width="316" height="196" loading="lazy">Hinged lid
+          </a>
+          <a href="explorer/225.mp4" data-asset="225">
+            <img src="explorer/225.webp" alt="" width="316" height="196" loading="lazy">Boom gate
+          </a>
+          <a href="explorer/269.mp4" data-asset="269">
+            <img src="explorer/269.webp" alt="" width="316" height="196" loading="lazy">Turntable
+          </a>
+          <a href="explorer/294.mp4" data-asset="294" aria-label="Counterbalanced lift">
+            <img src="explorer/294.webp" alt="" width="316" height="196" loading="lazy">Platform lift
+          </a>
+          <a href="explorer/391.mp4" data-asset="391">
+            <img src="explorer/391.webp" alt="" width="316" height="196" loading="lazy">Barrel bolt
+          </a>
+          <a href="explorer/130.mp4" data-asset="130">
+            <img src="explorer/130.webp" alt="" width="316" height="196" loading="lazy">Lever valve
+          </a>
+        </div>
+      </div>
+      <p class="explore-note" hidden></p>
     </section>
 
     <section id="results">
