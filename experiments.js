@@ -59,7 +59,7 @@
     current = studies[tab.dataset.study];
     tabs.forEach(item=>item.setAttribute('aria-pressed',String(item===tab)));
     video.setAttribute('aria-label',current.label);
-    video.poster = 'media/experiments/' + tab.dataset.study + '.jpg';
+    video.poster = tab.href.replace('.mp4', '.jpg');
     caption.textContent = current.caption;
     seek.max = current.duration;
     chapter.replaceChildren(...current.chapters.map(([start,name])=>new Option(name,start)));
