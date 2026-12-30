@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Active Inverse Physics: Building Predictive Physical Digital Twins through Robot Interaction</title>
   <meta name="description" content="How can a robot predict what an unfamiliar object will do? Active Inverse Physics tests competing digital twins through interaction and checks each new model on a later probe.">
-  <meta name="author" content="Shuangkang Fang, Chenyi Xu, Chengtai Li, Minchao Jiang, Wentao Zhu">
   <link rel="canonical" href="https://active-inverse-physics.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://active-inverse-physics.github.io/">
@@ -18,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="project.js?v=5"></script>
   <link rel="stylesheet" href="experiments.css?v=2">
   <script defer src="experiments.js?v=2"></script>
@@ -26,25 +25,10 @@
   <script type="module" src="explorer/explorer.js"></script>
 </head>
 <body id="top">
-  <a class="skip" href="#abstract">Skip to abstract</a>
+  <a class="skip" href="#tldr">Skip to TL;DR</a>
   <header class="mast wrap">
     <h1><span class="name"><em>Active</em> Inverse Physics</span>
       <span class="subtitle">Building Predictive Physical <span class="term">Digital Twins</span> through Robot Interaction</span></h1>
-    <div class="authors">
-      <span><a href="https://sk-fun.top/" target="_blank" rel="noopener noreferrer">Shuangkang Fang</a><sup>1,*</sup></span>
-      <span><a href="https://chenyixu04.github.io/" target="_blank" rel="noopener noreferrer">Chenyi Xu</a><sup>2,5,*</sup></span>
-      <span><a href="https://wozhendetainanle.github.io/" target="_blank" rel="noopener noreferrer">Chengtai Li</a><sup>3,*</sup></span>
-      <span><a href="https://jamchaos.github.io/" target="_blank" rel="noopener noreferrer">Minchao Jiang</a><sup>4,5,*</sup></span>
-      <span><a href="https://wentao.live/" target="_blank" rel="noopener noreferrer">Wentao Zhu</a><sup>1,5,†</sup></span>
-    </div>
-    <div class="affiliations">
-      <span><sup>1</sup>Ningbo Institute of Digital Twin, Eastern Institute of Technology, Ningbo</span>
-      <span><sup>2</sup>Hangzhou Dianzi University</span>
-      <span><sup>3</sup>The University of Nottingham Ningbo China</span>
-      <span><sup>4</sup>Shanghai Jiao Tong University</span>
-      <span><sup>5</sup>Eastern Institute of Technology, Ningbo</span>
-    </div>
-    <p class="credits"><span><sup>*</sup>Core authors</span><span><sup>†</sup>Corresponding author</span></p>
     <div class="resources" role="group" aria-label="Project resources">
       <span class="resource">
         <span><svg viewBox="0 0 24 24" class="filled" aria-hidden="true"><path fill-rule="evenodd" d="M5 2h9l5 5v15H5zM13 4v5h5z"/></svg>Paper</span>
@@ -85,10 +69,9 @@
       </template>
     </div>
 
-    <section id="abstract">
-      <h2>Abstract</h2>
-      <p>How can a robot predict the response of an unfamiliar object to an action it has never tried? A drawer that resists a pull may slide freely once it starts to move, or it may spring back when released. We introduce <strong>Active Inverse Physics (AIP)</strong>, a framework in which a robot builds a predictive physical digital twin through interaction. The robot simulates probes on competing twins, chooses a probe that tests their predictions and elicits informative motion, and uses the resulting trajectory to fit a new candidate. It accepts a revision only after testing its predictions on a subsequent interaction. Across objects, recurring failures guide revisions to the probing strategy through recursive self-improvement.</p>
-      <p>On 35 simulated household objects, AIP raises the pass rate on held-out action sequences from 6.3% before interaction to <strong>92.0% after four probes</strong> with noise-free measurements. The best of three fixed strategies reaches 86.0% under the same budget. An early change of direction when the handle stalls gives the robot time to verify the resulting twin. On twenty held-out pairs of simulated mechanisms, the revised strategy raises the pass rate from 42.46% to 73.10%. In a real drawer experiment, the AIP twin reproduces the sustained grasp observed during a held-out pull.</p>
+    <section id="tldr">
+      <h2>TL;DR</h2>
+      <p>A closed cabinet can hide a sliding drawer or a tilting bin. With <strong>Active Inverse Physics (AIP)</strong>, a robot chooses actions that reveal the mechanism and uses the observed motion to build and test a predictive digital twin. In noise-free tests on 35 simulated household objects, four probes raised the pass rate on unseen action sequences <strong>from 6.3% to 92.0%</strong>.</p>
     </section>
 
     <figure class="mechanism-demo">
@@ -281,30 +264,6 @@
       </figure>
     </section>
 
-    <section id="drawers">
-      <h2>Two drawers, one initial prediction</h2>
-      <p class="intro">Two simulated drawers have the same dimensions and handle position. A 160 mm pull over 1.15 s leaves them <strong>5.2 mm</strong> apart. The same pull over 0.28 s widens the gap to <strong>69.2 mm</strong>.</p>
-      <figure>
-        <a class="zoom" href="media/drawer-traces.webp" aria-label="Enlarge drawer trajectories"><img src="media/drawer-traces.webp" width="2300" height="936" loading="lazy" alt="Two slow-pull displacement traces overlap. The fast-pull traces separate after release, with the fitted twins tracking the two different stopping positions."></a>
-        <figcaption>After four probes, fast-pull position RMSE falls from 36.14 to 3.29 mm for A and from 82.04 to 0.72 mm for B. Both meet the 5 mm tolerance.</figcaption>
-      </figure>
-    </section>
-
-    <section id="transfer">
-      <div class="split">
-        <div>
-          <h2>When to change direction</h2>
-          <p>When a handle stalls, turning early leaves time to test a new fit. We revised the probing strategy on development objects and checked each change on separate validation objects.</p>
-          <p>On 20 held-out pairs of simulated mechanisms, the pass rate rose from <strong>42.46% (π₂) to 73.10% (π₅)</strong>. A single search also found an early turn and reached 74.05%.</p>
-          <p>On the original household objects, the same revision lowered the pass rate from 89.49% to 84.60%.</p>
-        </div>
-        <figure>
-          <a class="zoom" href="media/probe-timing.webp" aria-label="Enlarge the probe timing comparison"><img src="media/probe-timing.webp" width="1500" height="943" loading="lazy" alt="On one inclined slider, the original strategy discovers motion on the last probe. Turning after one stall reveals motion on probe two and enables verification on probe three."></a>
-          <figcaption>On this inclined slider under low noise, π₅ discovers motion on probe two and passes nine of ten held-out sequences by probe three.</figcaption>
-        </figure>
-      </div>
-    </section>
-
     <section id="real">
       <h2>A real drawer pull</h2>
       <p class="intro">Each method had three interactions with the drawer. We then ran one new command on the real drawer and in both twins. Only the AIP twin reproduced the sustained grasp.</p>
@@ -321,9 +280,8 @@
         <h2>BibTeX</h2>
         <button type="button" id="copy" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></svg><span>Copy</span></button>
       </div>
-      <pre><code id="citation">@misc{fang2026activeinversephysics,
+      <pre><code id="citation">@misc{activeinversephysics2026,
   title = {Active Inverse Physics: Building Predictive Physical Digital Twins through Robot Interaction},
-  author = {Fang, Shuangkang and Xu, Chenyi and Li, Chengtai and Jiang, Minchao and Zhu, Wentao},
   year = {2026},
   howpublished = {Project page},
   url = {https://active-inverse-physics.github.io/}
