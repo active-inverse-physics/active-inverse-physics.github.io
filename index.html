@@ -20,6 +20,8 @@
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=6">
   <script defer src="project.js?v=5"></script>
+  <link rel="stylesheet" href="experiments.css">
+  <script defer src="experiments.js"></script>
   <link rel="stylesheet" href="explorer/explorer.css">
   <script type="module" src="explorer/explorer.js"></script>
 </head>
@@ -239,6 +241,44 @@
         <summary>What counts as a pass?</summary>
         <p>Across the full sequence, root mean square error (RMSE) must stay within 5 mm for position, 1 N for force and, for hinged parts, 2° for rotation. Motion onset and return must match in type and order, with no extra or missing events and a timing error of at most 0.10 s per event. Rotation RMSE covers the 750 sequences with hinged parts.</p>
       </details>
+    </section>
+
+    <section id="experiments" aria-labelledby="experiments-title">
+      <h2 id="experiments-title">Experiments in motion</h2>
+      <div class="study-tabs" role="group" aria-label="Choose an experiment video">
+        <a href="media/experiments/households.mp4" data-study="households"><span>Household variants</span><small>1:34</small></a>
+        <a href="media/experiments/checkpoints.mp4" data-study="checkpoints"><span>RSI checkpoints</span><small>0:37</small></a>
+        <a href="media/experiments/noise.mp4" data-study="noise"><span>Noise conditions</span><small>0:44</small></a>
+      </div>
+      <figure class="study-figure">
+        <div class="study-player">
+          <video width="1232" height="696" preload="none" playsinline muted controls
+                 poster="media/experiments/households.jpg" src="media/experiments/households.mp4"
+                 aria-label="Five variants of each of seven household objects" aria-describedby="study-caption">
+            <a href="media/experiments/households.mp4">Watch the household variants video</a>
+          </video>
+          <div class="study-tools" hidden>
+            <button class="study-toggle" type="button" aria-label="Play" title="Play">
+              <svg class="filled" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.8a1 1 0 0 1 1.5-.87l14 8.2a1 1 0 0 1 0 1.74l-14 8.2A1 1 0 0 1 6 20.2z"/></svg>
+              <svg class="filled" aria-hidden="true" viewBox="0 0 24 24" hidden><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+            </button>
+            <span class="study-clock" aria-hidden="true">0:00 / 1:34</span>
+            <input class="study-seek" type="range" min="0" max="93.8" value="0" step="0.01" aria-label="Video position">
+            <label class="study-chapter">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>
+              <select aria-label="Jump to a chapter" title="Jump to a chapter"></select>
+            </label>
+            <select class="study-rate" aria-label="Playback speed" title="Playback speed">
+              <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option><option value="2">2×</option>
+            </select>
+            <button type="button" class="study-expand" aria-label="Full screen" title="Full screen">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <figcaption id="study-caption" aria-live="polite">Compare five variants in each of seven household object families. The same pull slides one drawer out and tips another forward.</figcaption>
+      </figure>
     </section>
 
     <section id="drawers">
