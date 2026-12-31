@@ -7,35 +7,65 @@ const slider = get('input'), output = get('output'), play = get('.animate');
 const video = get('video'), link = get('.grasp a');
 const choices = [...section.querySelectorAll('[data-asset]')];
 const modes = [...section.querySelectorAll('[data-mode]')];
+const families = [...section.querySelectorAll('[data-group]')];
+const selected = new Map();
+const focus = get('.focus-view');
 const copy = {
+  drawer: 'The top drawer slides straight out on rails. Switch to the tilt-out bin to try the same handle with a different joint.',
+  tilt: 'The bin pivots about its lower edge. The handle follows an arc even though the front looks just like the sliding drawer.',
+  microwave: 'A vertical hinge on the left makes the handle sweep sideways as the door opens.',
+  oven: 'The door tilts down about a horizontal hinge below the rack.',
+  toaster: 'The front lever travels 65 mm straight down along the guide beside the timer.',
+  fryer: 'The basket slides forward while the housing and controls stay in place.',
   128: 'The handle rises and moves back as the lid pivots around its rear hinge.',
-  225: 'The tip of the barrier travels in an arc around the pivot inside the post.',
+  225: 'The barrier rises around a pivot inside the post. Follow the arc at the free end.',
   269: 'The handle traces a full circle while the base stays still.',
   294: 'For every 10 mm the platform rises, the counterweight on the right drops 6 mm.',
   391: 'The bolt slides along a straight guide. Pull it left to clear the keeper on the right.',
   130: 'The lever turns a quarter circle around the vertical valve stem.'
 };
-let active = choices[0], mode = 'model', scene, range, value, trace, gesture;
-let queued, animation, failed = false, loading = false;
+let active = choices[0], mode = 'arm', scene, range, value, trace, gesture;
+let zoomed = false, armReady = false, failed = false;
+const replay = () => failed || (mode === 'arm' && scene && !armReady);
+const live = () => mode !== 'clip' && !replay();
+let queued, animation, loading = false;
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
 function describe() {
-  get('#explore-help').textContent = mode === 'model'
-    ? 'Drag the teal point to move a joint. Drag the background to rotate the view.'
-    : 'Watch the simulated gripper approach, grasp and release each handle in MuJoCo.';
+  const recorded = mode === 'clip', withArm = mode === 'arm';
+  title.textContent = active.textContent.trim();
+  get('#asset-type').textContent = recorded ? 'MuJoCo · Recorded grasp'
+    : replay() ? 'Pro-m6-696 · Kinematic replay'
+    : withArm ? 'Pro-m6-696 · Kinematic demo' : 'Interactive 3D model';
+  get('#explore-help').textContent = recorded && failed ? 'This recording shows the original gripper test in MuJoCo.' : recorded
+    ? 'Watch a recorded gripper test in MuJoCo. Choose “With arm” to return to the interactive demo.'
+    : replay() ? 'Use the video controls to explore the recorded arm motion.'
+    : 'Drag the teal point to move the joint. Drag anywhere else to rotate the view.';
   const note = get('.explore-note');
   note.textContent = copy[active.dataset.asset];
   note.hidden = false;
-  title.textContent = active.getAttribute('aria-label') || active.textContent.trim();
-  choices.forEach(a => a.setAttribute('aria-pressed', String(a === active)));
-  modes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+  selected.set(active.dataset.family,active);
+  choices.forEach(a => {
+    a.setAttribute('aria-pressed',String(a === active));
+    a.hidden = a.dataset.family !== active.dataset.family;
+  });
+  families.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.group === active.dataset.family)));
+  modes.forEach(b => {
+    b.setAttribute('aria-pressed',String(b.dataset.mode === mode));
+    b.hidden = (b.dataset.mode === 'clip' && !active.dataset.clip) || (b.dataset.mode === 'model' && failed);
+  });
+  get('.experiment-head .switch').hidden = modes.filter(b=>!b.hidden).length < 2;
+  focus.hidden = !withArm;
+  focus.setAttribute('aria-pressed',String(zoomed));
+  focus.title = zoomed ? 'Show full arm' : 'Zoom in on object';
+  focus.setAttribute('aria-label',focus.title);
 }
 
 function scheduleDraw() {
-  if (queued || !scene || mode !== 'model') return;
+  if (queued || !scene || !live()) return;
   queued = requestAnimationFrame(() => {
     queued = 0;
-    if (scene && mode === 'model') scene.draw(value);
+    if (scene && live() && range) { scene.draw(value); still.hidden = true; }
   });
 }
 
@@ -57,8 +87,8 @@ function move(next) {
 }
 
 function frame() {
-  if (!scene || !range || mode !== 'model' || !stage.clientWidth) return;
-  trace = scene.frame(stage.clientWidth,stage.clientHeight);
+  if (!scene || !range || !live() || !stage.clientWidth) return;
+  trace = scene.frame(stage.clientWidth,stage.clientHeight,window.devicePixelRatio,zoomed);
   get('polyline').setAttribute('points',trace.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' '));
   path.querySelectorAll('circle').forEach((circle,i) => {
     const [x,y] = trace[i ? trace.length-1 : 0];
@@ -100,8 +130,15 @@ slider.addEventListener('keydown', e => {
   stop();
   move(value+direction*(e.shiftKey ? 10 : 1));
 });
+focus.addEventListener('click', () => {
+  zoomed = !zoomed;
+  describe();
+  frame();
+});
 get('.home-view').addEventListener('click', () => {
   stop();
+  zoomed = false;
+  describe();
   scene.reset();
   value = range.start;
   frame();
@@ -120,7 +157,7 @@ function nearest(x,y) {
   return {dist, q:range.min+t*(range.max-range.min)};
 }
 stage.addEventListener('pointerdown', e => {
-  if (!scene || !trace || gesture || e.button!==0) return;
+  if (!scene || !range || !trace || gesture || e.button!==0) return;
   stop();
   const box=stage.getBoundingClientRect();
   const x=e.clientX-box.left, y=e.clientY-box.top;
@@ -144,8 +181,8 @@ stage.addEventListener('pointermove', e => {
 stage.addEventListener('lostpointercapture', () => {gesture=null});
 
 function loadModel() {
-  range = scene.load(active.dataset.asset);
-  value = range.start;
+  range = scene.load(active.dataset.asset, mode === 'arm');
+  value ??= range.start;
   slider.min = range.min;
   slider.max = range.max;
   slider.setAttribute('aria-label',title.textContent+(range.rotation ? ' angle' : ' travel'));
@@ -153,57 +190,79 @@ function loadModel() {
   path.removeAttribute('hidden');
   get('.joint-tools').hidden = false;
   frame();
-  still.hidden = true;
 }
 
 function setMode(next,autoplay=false) {
   stop();
   gesture=null;
-  mode = next;
-  const clip = mode==='clip';
+  zoomed=false;
+  range=null;
+  trace=null;
+  mode=next;
+  const clip=!live();
   panel.classList.toggle('show-clip',clip);
-  get('.grasp').hidden = !clip;
-  stage.hidden = clip;
-  get('.joint-tools').hidden = clip || !scene;
+  get('.grasp').hidden= !clip;
+  stage.hidden=clip;
+  get('.joint-tools').hidden=clip || !scene;
   describe();
+  const poster='explorer/preview/'+active.dataset.asset+'-arm.webp';
   if (clip) {
-    if (video.src !== active.href) {
+    const url=mode==='clip'?active.dataset.clip:active.getAttribute('href');
+    if (video.getAttribute('src') !== url) {
       video.hidden=false;
-      if (failed) video.poster=active.querySelector('img').src;
       link.hidden=true;
-      link.href=active.href;
-      video.setAttribute('aria-label','Simulated gripper operating the '+title.textContent.toLowerCase());
-      video.src=active.href;
+      link.href=url;
+      video.poster=mode==='clip'?active.querySelector('img').src:poster;
+      video.setAttribute('aria-label',get('#asset-type').textContent+' with '+title.textContent);
+      video.src=url;
       video.load();
     }
     if (autoplay) video.play().catch(()=>{ /* Native controls remain available. */ });
   } else {
     video.pause();
-    if (range) frame();
-    else if (scene) loadModel();
-    else prepare();
+    if (scene) loadModel();
+    else {
+      still.src=mode==='arm'?poster:active.querySelector('img').src;
+      still.alt=title.textContent;
+      prepare();
+    }
   }
 }
 video.addEventListener('error',()=>{video.hidden=true;link.hidden=false});
 function fallback() {
   failed=true;
   scene=null;
-  get('.switch').hidden=true;
-  setMode('clip');
+  setMode(mode==='clip'?'clip':'arm');
 }
 async function prepare() {
-  if (loading || scene || failed || mode!=='model') return;
+  if (loading || scene || failed || !live()) return;
   loading=true;
   try {
-    const {makeScene}=await import('./scene.js');
-    scene=makeScene(canvas);
-    if (mode==='model') loadModel();
+    const {makeScene}=await import('./scene.js?v=2');
+    const viewer=makeScene(canvas);
+    try {
+      await viewer.prepareArm();
+      armReady=true;
+    } catch { /* Keep the object-only viewer and the rendered arm replay. */ }
+    if(failed)return;
+    scene=viewer;
+    if(mode!=='clip')setMode(mode);
   } catch { fallback(); }
   finally { loading=false; }
 }
 canvas.addEventListener('webglcontextlost',fallback);
 modes.forEach(button=>button.addEventListener('click',()=>{
   if (mode!==button.dataset.mode) setMode(button.dataset.mode,true);
+}));
+function choose(a) {
+  if(active===a)return;
+  active=a;
+  value=null;
+  setMode(mode==='clip'&&!a.dataset.clip?'arm':mode,true);
+}
+families.forEach(button=>button.addEventListener('click',()=>{
+  const name=button.dataset.group;
+  choose(selected.get(name)||choices.find(a=>a.dataset.family===name));
 }));
 for (const a of choices) {
   a.setAttribute('role','button');
@@ -213,13 +272,10 @@ for (const a of choices) {
   a.addEventListener('click',e=>{
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (active===a) return;
-    active=a;
-    range=null;
-    still.src=a.querySelector('img').src;
-    setMode(mode,true);
+    choose(a);
   });
 }
+get('.categories').hidden=false;
 get('.explorer').classList.add('ready');
 panel.hidden=false;
 describe();

@@ -2,12 +2,12 @@
 .asset-choices { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 10px }
 .asset-choices a {
   display: grid; grid-template-rows: 1fr auto; align-items: center;
-  padding: 6px 4px 10px; border: 1px solid var(--line); border-radius: 12px;
-  color: var(--body); text-align: center; font-size: 13px; font-weight: 560;
+  padding: 5px 3px 9px; border: 1px solid var(--line); border-radius: 12px;
+  color: var(--body); text-align: center; font-size: 12.5px; font-weight: 560;
   letter-spacing: -.018em; line-height: 1.25; text-decoration: none;
   transition: background .15s, border-color .15s;
 }
-.asset-choices img { max-height: 92px; object-fit: contain; margin: auto }
+.asset-choices img { max-height: 84px; object-fit: contain; margin: auto }
 .asset-choices a:hover { background: var(--fog); border-color: #9cafb5 }
 .asset-choices [aria-pressed=true], .asset-choices [aria-pressed=true]:hover {
   color: var(--accent); background: var(--tint); border-color: var(--accent);
@@ -15,33 +15,45 @@
 }
 .experiment { position: relative; display: flex; flex-direction: column;
   border: 1px solid var(--line); border-radius: 14px; min-width: 0;
-  background: linear-gradient(166deg,#fbfcfd,#eff4f5); }
-.experiment:not([hidden]) + .asset-choices { grid-template-columns: repeat(2,minmax(0,1fr)) }
-.explorer.ready { display: grid; grid-template-columns: minmax(0,1fr) 35%; gap: 16px }
+  background: #f7f7f5; overflow: hidden }
+.ready .asset-choices { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.explorer.ready { display: grid; grid-template-columns: minmax(0,1fr) clamp(266px,31%,300px); gap: 16px }
+.library { display: flex; flex-direction: column; min-width: 0; gap: 10px }
+.library .asset-choices { flex: 1; grid-auto-rows: 1fr }
+.categories { display: flex; border-bottom: 1px solid var(--line) }
+.categories button {
+  font-size: 13.5px; font-weight: 560; color: var(--muted); flex: 1; padding: 7px 4px 9px;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.categories button[aria-pressed=true] { color: var(--accent); font-weight: 650; border-color: currentColor }
+.categories button:hover { color: var(--accent) }
+.asset-title p { margin-top: 3px; font-size: 12px; color: var(--muted); line-height: 1.4 }
 .experiment-head, .joint-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px }
-.experiment-head { padding: 14px 16px 0 20px }
+.experiment-head { padding: 15px 16px 0 20px }
 .experiment-head h3 { color: var(--ink); font-size: 18px; font-weight: 650; letter-spacing: -.035em; line-height: 1.2 }
 .experiment-head .switch { flex: none }
-.experiment-head .switch button { padding: 5px 13px }
-.model-stage { position: relative; flex: 1; min-height: 285px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none }
+.experiment-head .switch button { padding: 5px 12px }
+.model-stage { position: relative; flex: 1; min-height: 307px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none }
 .model-stage:active { cursor: grabbing }
 .experiment:not(.show-clip) .joint-tools[hidden] { display: flex !important; visibility: hidden }
 .model-stage canvas, .model-still, .joint-path { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none }
-.joint-path { color: var(--accent); stroke-width: 2; overflow: visible; filter: drop-shadow(0 0 1px white) }
+.joint-path { color: var(--accent); stroke-width: 1.75; overflow: hidden; filter: drop-shadow(0 0 1px white) }
 .joint-path polyline { stroke-dasharray: 3 5 }
 .joint-path circle { fill: white; stroke-width: 1.6 }
 .grip {
-  position: absolute; width: 20px; height: 20px; transform: translate(-50%,-50%);
-  border-radius: 50%; border: 3px solid white; background: var(--accent);
+  position: absolute; width: 16px; height: 16px; transform: translate(-50%,-50%);
+  border-radius: 50%; border: 2px solid white; background: var(--accent);
   box-shadow: 0 0 0 1px #07545866, 0 0 0 7px #068b8f29, 0 2px 6px #12374433;
 }
 .grip::after { content: ""; position: absolute; inset: -17px; border-radius: 50% }
 .grip:hover, .model-stage:active .grip { box-shadow: 0 0 0 1px #07545899, 0 0 0 10px #068b8f38 }
-.joint-tools { padding: 8px 14px 12px 18px }
+.joint-tools { padding: 6px 12px 12px 18px; gap: 8px }
 .joint-tools button { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50% }
 .animate { color: white; background: var(--accent) }
 .animate:hover { background: #055a5e }
-.home-view:hover { background: #dfeaec }
+.focus-view[aria-pressed=true] .plus { display: none }
+.focus-view[aria-pressed=true] { color: var(--accent); background: #dcebea }
+.home-view:hover, .focus-view:hover { background: #dfeaec }
 .joint-tools input {
   appearance: none; -webkit-appearance: none;
   margin: 0 3px; height: 40px; min-width: 48px; flex: 1; cursor: pointer;
@@ -50,7 +62,7 @@
 .joint-tools input::-webkit-slider-thumb { appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px white }
 .joint-tools input::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: var(--accent); border: 2px solid white }
 .joint-tools output { min-width: 76px; text-align: right; color: var(--accent); font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums }
-.experiment.show-clip { background: white }
+.experiment.show-clip { background: #f7f7f5 }
 .grasp { flex: 1; display: grid; align-items: center; justify-items: center; padding: 10px; min-height: 345px }
 .grasp video { width: 100%; height: auto; aspect-ratio: 16/9; max-height: 342px; background: white; border-radius: 6px }
 .explore-note { margin: 12px auto 0; font-size: 14px; line-height: 1.55; color: var(--muted) }
@@ -59,22 +71,34 @@
   .experiment-head { padding-inline: 13px }
   .experiment-head .switch button { padding-inline: 9px }
   .asset-choices { gap: 8px }
+  .experiment-head .switch button { font-size: 12px }
   .joint-tools { gap: 8px; padding-inline: 12px }
 }
 @media (max-width: 800px) {
-  .explorer.ready { grid-template-columns: minmax(0,1fr); gap: 10px }
-  .asset-choices, .experiment:not([hidden]) + .asset-choices { grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: 1fr }
+  .explorer.ready { grid-template-columns: minmax(0,1fr); gap: 6px }
+  .asset-choices, .ready .asset-choices { grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: 1fr }
   .asset-choices img { max-height: clamp(66px,15vw,90px) }
   .asset-choices a { padding: 3px 3px 8px }
   .model-stage { min-height: clamp(218px,52vw,300px) }
   .grasp { min-height: calc(clamp(218px,52vw,300px) + 60px); padding: 6px }
   .experiment-head { min-height: 53px; padding: 10px 12px 0 }
+  .categories button { font-size: 14px }
   .experiment-head h3 { font-size: 16px }
   .experiment-head .switch button { font-size: 12px; padding: 7px 9px }
 }
+@media (max-width: 550px) {
+  .asset-title p { font-size: 11px }
+  .experiment-head { flex-wrap: wrap; gap: 7px }
+  .experiment-head:has([data-mode=clip]:not([hidden])) .asset-title { width: 100%; display:flex; justify-content: space-between; align-items: center }
+  .experiment-head:has([data-mode=clip]:not([hidden])) .switch { width:100% }
+  .experiment-head .switch button { flex: 1; white-space: nowrap }
+  .focus-view, .home-view { font-size: 14px }
+  .library { gap: 8px }
+  .joint-tools button { width: 32px; height: 32px }
+}
 @media (max-width: 480px) {
   .asset-choices { gap: 6px }
-  .asset-choices a { font-size: 12px; grid-template-rows: auto 1.6em; padding-bottom: 4px; text-wrap: balance }
+  .asset-choices a { font-size: 12px; grid-template-rows: auto minmax(1.6em, auto); padding-bottom: 4px; text-wrap: balance }
   .experiment-head { gap: 6px; padding-inline: 10px }
   .joint-tools { padding-inline: 10px; gap: 6px }
   .joint-tools output { min-width: 66px; font-size: 14px }
@@ -84,5 +108,9 @@
 @media (max-width: 360px) {
   .experiment-head h3 { font-size: 14px }
   .experiment-head .switch button { font-size: 11px; padding-inline: 6px }
-  .asset-choices a { font-size: 11px }
+  .asset-choices a { font-size: 11px; grid-template-rows: auto 2.4em }
+  .asset-title { display:flex; justify-content:space-between; align-items:center; width:100% }
+  .experiment-head .switch { width:100% }
+  .asset-title p { font-size: 10.5px }
+  .joint-tools { gap: 3px }
 }

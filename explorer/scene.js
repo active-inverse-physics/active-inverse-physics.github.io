@@ -1,190 +1,176 @@
-import * as T from './three.min.js';
-import models from './models.js';
+import * as T from './three.min.js?v=2';
+import mechanisms from './models.js';
+import household from './additions.js';
+import motion from './motion.js';
+import {studio,materials,buildPart} from './studio.js';
+import {contactPass} from './contact.js';
+import {loadArm,mountHeight} from './arm/arm.js';
 
-const rad = Math.PI / 180;
-const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
-const vec = (a) => new T.Vector3(...a);
-const views = {
-  // Camera azimuth, elevation, and initial joint position (degrees or mm).
-  128: [ 40, 24, 40], 225: [-22, 17, 24], 269: [24, 43, 28],
-  294: [ 27, 19, 10], 391: [ 23, 25, 14], 130: [22, 32, 30]
+const models={...household,...mechanisms};
+const rad=Math.PI/180, clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
+// Object azimuth and elevation, initial joint position, then arm view.
+const views={
+  drawer:[31,22,235,48,16], tilt:[29,27,35,45,18],
+  microwave:[24,19,34,21,17], oven:[25,24,39,36,19],
+  toaster:[35,32,17,33,21], fryer:[31,22,69,36,19],
+  128:[40,24,40,35,20], 225:[-22,17,25,-54,18],
+  269:[24,43,28,34,27], 294:[27,19,10,35,18],
+  391:[23,25,14,34,19], 130:[22,32,30,35,22]
 };
 
-// Merge fixed geometry by material within each link, leaving only articulated
-// parts to transform on each frame. The source coordinate system is Z-up.
-function buildPart(part, materials) {
-  const node = new T.Group(), batches = new Map();
-  for (const [hex, size, center, quat] of part.shapes) {
-    let geo;
-    if (size.length === 3) {
-      const [x, y, z] = size.map(n => 2*n);
-      const bevel = Math.min(.0014, .18*Math.min(x, y, z));
-      geo = new T.RoundedBoxGeometry(x, y, z, 1, bevel);
-    } else {
-      const [r, h] = size;
-      const cyl = new T.CylinderGeometry(r, r, 2*h, r > .01 ? 64 : 24);
-      geo = cyl.rotateX(Math.PI/2).toNonIndexed();
-      cyl.dispose();
-    }
-    if (quat) geo.applyQuaternion(new T.Quaternion(quat[1], quat[2], quat[3], quat[0]));
-    geo.translate(...center);
-    if (!batches.has(hex)) batches.set(hex, []);
-    batches.get(hex).push(geo);
+export function makeScene(canvas) {
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,premultipliedAlpha:false});
+  const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,.02,12);
+  camera.up.set(0,0,1);
+  const room=studio(scene,renderer), render=contactPass(renderer);
+  const set=new T.Group();
+  scene.add(set);
+  let unit,id,robot,pending,withArm=false,parts=[],support,model,profile;
+  let current,yaw,pitch,width,height,points,path,detail;
+  const getMaterial=materials(()=>{if(width)draw(current)});
+  const artistView=()=>withArm?views[id].slice(3):views[id];
+  function reset(){[yaw,pitch]=artistView()}
+  async function prepareArm() {
+    if(!pending)pending=loadArm();
+    if(!robot)robot=await pending;
   }
-  for (const [hex, geos] of batches) {
-    if (!materials.has(hex)) {
-      const metal = ['cdd3d6', '8696a3', 'd3a768'].includes(hex);
-      materials.set(hex, new T.MeshStandardMaterial({
-        color: '#' + hex, metalness: metal ? .26 : .06, roughness: metal ? .42 : .60
-      }));
-    }
-    const mesh = new T.Mesh(T.mergeGeometries(geos), materials.get(hex));
-    geos.forEach(g => g.dispose());
-    mesh.castShadow = mesh.receiveShadow = true;
-    node.add(mesh);
+  function clear(node) {
+    if(!node)return;
+    node.removeFromParent();
+    node.traverse(m=>m.geometry?.dispose());
   }
-  const joint = part.pivot && {axis:vec(part.axis), origin:vec(part.pivot)};
+  function mount() {
+    const {base,yaw}=profile;
+    robot.root.position.fromArray(base);
+    robot.root.rotation.z=yaw;
+    set.add(robot.root);
+    const h=base[2]-mountHeight;
+    if(h<.0001)return;
+    const {node}=buildPart({shapes:[
+      ['23313e',[.084,.0045],[0,0,.0045]],
+      ['8696a3',[.081,.005],[0,0,.014]],
+      ['f3f0e9',[.074,(h-.027)*.5],[0,0,(h+.011)*.5]],
+      ['8696a3',[.076,.004],[0,0,h-.004]]
+    ]},getMaterial);
+    support=node;
+    support.position.set(base[0],base[1],0);
+    set.add(node);
+  }
   function pose(q) {
-    if (!joint) return;
-    const distance = q * (part.ratio ?? 1);
-    node.position.copy(joint.origin);
-    if (part.rotate) node.quaternion.setFromAxisAngle(joint.axis, distance);
-    else node.position.addScaledVector(joint.axis, distance);
+    for(const part of parts)part.pose(q);
+    if(!withArm)return;
+    const {poses,width}=profile;
+    const t=clamp((q-model.range[0])/(model.range[1]-model.range[0]),0,1)*(poses.length-1);
+    const i=Math.min(Math.floor(t),poses.length-2);
+    robot.setPose(poses[i].map((v,k)=>v+(poses[i+1][k]-v)*(t-i)),width);
   }
-  return {node, pose};
-}
-
-// Frame the entire stroke, keeping the camera fixed as the joint moves.
-function silhouette(model, links) {
-  const points = [], path = [];
-  for (const [j, part] of model.parts.entries()) {
-    const corners = [];
-    for (const [,size,ctr,quat] of part.shapes) {
-      const rot = quat && new T.Quaternion(quat[1], quat[2], quat[3], quat[0]);
-      const off = vec(ctr);
-      for (const z of [-1, 1]) {
-        for (let i=0; i < (size.length === 3 ? 4 : 10); i++) {
-          const a = i*Math.PI/5;
-          const v = size.length === 3
-            ? new T.Vector3((i&1?1:-1)*size[0], (i&2?1:-1)*size[1], z*size[2])
-            : new T.Vector3(Math.cos(a)*size[0], Math.sin(a)*size[0], z*size[1]);
-          if (rot) v.applyQuaternion(rot);
-          corners.push(v.add(off));
+  // Fit the camera once to a swept envelope. Orbit and resize reproject the
+  // same points without a second solve or a camera jump midway through a pull.
+  function measure() {
+    points=[];path=[];detail=[];
+    const [lo,hi]=model.range;
+    const grip=new T.Vector3(...model.handle), matrix=parts[1].node;
+    for(let i=0;i<=144;i++){
+      parts[1].pose(lo+(hi-lo)*i/144);
+      matrix.updateMatrix();
+      path.push(grip.clone().applyMatrix4(matrix.matrix));
+    }
+    const n=withArm||hi-lo>3?16:5;
+    const sample=[];
+    set.traverse(mesh=>{
+      if(!mesh.isMesh)return;
+      const position=mesh.geometry.attributes.position;
+      const pts=[];
+      // Mesh extrema are tighter than rotated bounding boxes for the long links.
+      const stride=Math.max(1,Math.floor(position.count/400));
+      const spans=[Infinity,-Infinity,Infinity,-Infinity,Infinity,-Infinity], indices=[];
+      for(let i=0;i<position.count;i+=stride)for(let k=0;k<3;k++){
+        const v=position.getComponent(i,k);
+        if(v<spans[k*2]){spans[k*2]=v;indices[k*2]=i}
+        if(v>spans[k*2+1]){spans[k*2+1]=v;indices[k*2+1]=i}
+      }
+      for(const i of indices)pts.push(new T.Vector3().fromBufferAttribute(position,i));
+      for(let i=0;i<position.count;i+=Math.ceil(position.count/34))
+        pts.push(new T.Vector3().fromBufferAttribute(position,i));
+      sample.push({mesh,pts});
+    });
+    const bounds=new T.Box3();
+    for(let i=0;i<=n;i++){
+      pose(lo+(hi-lo)*i/n);
+      set.updateMatrixWorld(true);
+      for(const {mesh,pts} of sample){
+        if(i&&mesh.parent===parts[0].node)continue;
+        for(const v of pts){
+          const p=v.clone().applyMatrix4(mesh.matrixWorld);
+          points.push(p); bounds.expandByPoint(p);
+          if(parts.some(link=>mesh.parent===link.node))detail.push(p);
         }
       }
     }
-    const samples = !j ? 0 : !part.rotate ? 1 : model.range[1] > 3 ? 16 : 5;
-    const {node,pose} = links[j];
-    for (let i=0; i<=samples; i++) {
-      pose(model.range[0]+(model.range[1]-model.range[0])*i/(samples||1));
-      node.updateMatrix();
-      for (const pt of corners) points.push(pt.clone().applyMatrix4(node.matrix));
+    room.frame(bounds,new T.Box3().setFromObject(parts[0].node),withArm ? profile.base : null);
+  }
+  function load(key,includeArm=false) {
+    if(key!==id) {
+      parts.forEach(p=>clear(p.node));
+      id=key;model=models[id];profile=motion[id];
+      parts=model.parts.map(part=>buildPart(part,getMaterial));
+      parts.forEach(({node})=>set.add(node));
     }
+    robot?.root.removeFromParent();
+    clear(support); support=null;
+    withArm=includeArm&&!!robot&&!!profile;
+    if(withArm)mount();
+    unit=model.parts[1].rotate?rad:.001;
+    current=views[id][2];
+    measure();
+    reset();
+    return {min:model.range[0]/unit,max:model.range[1]/unit,start:current,rotation:model.parts[1].rotate};
   }
-  for (let i=0;i<=144;i++) {
-    links[1].pose(model.range[0]+(model.range[1]-model.range[0])*i/144);
-    links[1].node.updateMatrix();
-    path.push(vec(model.handle).applyMatrix4(links[1].node.matrix));
-  }
-  return {points,path};
-}
-
-export function makeScene(canvas) {
-  const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true});
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
-  const scene = new T.Scene(), camera = new T.OrthographicCamera(-1,1,1,-1,.05,4);
-  camera.up.set(0,0,1);
-  const sky = new T.HemisphereLight(0xf3f8ff, 0xe2e7f1, 1.78);
-  sky.position.set(0,0,1);
-  scene.add(sky);
-  function lamp(rgb, level, x,y,z) {
-    const light = new T.DirectionalLight(rgb,level);
-    light.position.set(x,y,z);
-    scene.add(light);
-    return light;
-  }
-  const key = lamp(0xfff6ed, 2.15, -.58,-.72,1.4);
-  key.castShadow = true;
-  key.shadow.mapSize.set(1024,1024);
-  Object.assign(key.shadow.camera, {left:-.26,right:.26,top:.30,bottom:-.24,near:.6,far:2.5});
-  key.shadow.camera.updateProjectionMatrix();
-  key.shadow.bias = -.00012;
-  key.shadow.normalBias = .00032;
-  key.shadow.radius = 2;
-  lamp(0xc4e0ff, 1.2, .64, .4, .52);
-  lamp(0xfff8ec, .48, .8,-.6,.24);
-  const ground = new T.Mesh(new T.PlaneGeometry(2,2),
-    new T.ShadowMaterial({opacity:.105,color:0x13324c,depthWrite:false}));
-  ground.position.z = -.0003;
-  ground.receiveShadow = true;
-  scene.add(ground);
-  const sheet = document.createElement('canvas');
-  sheet.width=sheet.height=128;
-  const ctx=sheet.getContext('2d');
-  const grad=ctx.createRadialGradient(64,64,0,64,64,64);
-  grad.addColorStop(0,'rgba(12,35,55,.24)');
-  grad.addColorStop(.62,'rgba(12,35,55,.13)');
-  grad.addColorStop(1,'rgba(12,35,55,0)');
-  ctx.fillStyle=grad;
-  ctx.fillRect(0,0,128,128);
-  const shade = new T.Mesh(new T.PlaneGeometry(1,1),
-    new T.MeshBasicMaterial({map:new T.CanvasTexture(sheet),transparent:true,depthWrite:false}));
-  shade.position.z=-.00015;
-  scene.add(shade);
-  const materials = new Map();
-  let links=[], points, path, yaw, pitch, width, height, id, unit;
-  function load(key) {
-    id=key;
-    for (const {node} of links) {
-      node.children.forEach(m=>m.geometry.dispose());
-      scene.remove(node);
-    }
-    const model=models[id];
-    links=model.parts.map(part=>buildPart(part,materials));
-    links.forEach(({node})=>scene.add(node));
-    ({points,path}=silhouette(model,links));
-    const [sx,sy]=({128:[.33,.245],225:[.38,.105],269:[.305,.305],
-      294:[.35,.21],391:[.38,.12],130:[.36,.135]})[id];
-    shade.scale.set(sx,sy,1);
-    unit=model.parts[1].rotate ? rad : .001;
-    [yaw,pitch]=views[id];
-    return {min:model.range[0]/unit,max:model.range[1]/unit,
-      start:views[id][2],rotation:model.parts[1].rotate};
-  }
-  function frame(w,h,dpr=window.devicePixelRatio) {
-    if (width!==w || height!==h || renderer.getPixelRatio()!==Math.min(dpr,2)) {
-      width=w; height=h;
-      renderer.setPixelRatio(Math.min(dpr,2));
+  function frame(w,h,dpr=window.devicePixelRatio,focus=false) {
+    const ratio=Math.min(dpr,2,Math.sqrt(1250000/(w*h)));
+    if(width!==w||height!==h||renderer.getPixelRatio()!==ratio){
+      width=w;height=h;
+      renderer.setPixelRatio(ratio);
       renderer.setSize(w,h,false);
     }
-    const a=yaw*rad, b=pitch*rad;
+    const a=yaw*rad,b=pitch*rad;
     const eye=new T.Vector3(Math.sin(a)*Math.cos(b),-Math.cos(a)*Math.cos(b),Math.sin(b));
     const right=new T.Vector3(Math.cos(a),Math.sin(a),0);
     const up=new T.Vector3().crossVectors(eye,right);
-    let L=Infinity,R=-L,B=L,U=-L;
-    for (const p of points) {
-      const x=p.dot(right),y=p.dot(up);
-      L=Math.min(x,L); R=Math.max(x,R); B=Math.min(y,B); U=Math.max(y,U);
+    function projected(cloud) {
+      let left=Infinity,rightEdge=-Infinity,bottom=Infinity,top=-Infinity;
+      for(const p of cloud) {
+        const x=p.dot(right),y=p.dot(up);
+        left=Math.min(x,left);rightEdge=Math.max(x,rightEdge);bottom=Math.min(y,bottom);top=Math.max(y,top);
+      }
+      return {x:(left+rightEdge)/2,y:(bottom+top)/2,span:Math.max((rightEdge-left)*h/w,top-bottom)};
     }
-    const span=Math.max((R-L)*h/w, U-B)/.86;
-    const at=right.multiplyScalar((L+R)/2).addScaledVector(up,(B+U)/2);
-    camera.position.copy(eye).add(at);
+    const full=projected(points);
+    let {x,y}=full,span=full.span/(withArm ? .88 : .84);
+    if(focus && withArm){
+      // A large cabinet fills most of the frame even with the arm visible.
+      // In close-up prioritize the grasp and keep the complete trace in view.
+      const asset=projected(detail), stroke=projected(path);
+      span=Math.max(stroke.span/.74,Math.min(span/1.65,asset.span/.74));
+      const space=(span-stroke.span)*.34;
+      x=clamp(asset.x,stroke.x-space*w/h,stroke.x+space*w/h);
+      y=clamp(asset.y,stroke.y-space,stroke.y+space);
+    }
+    const at=right.multiplyScalar(x).addScaledVector(up,y);
+    camera.position.copy(eye).multiplyScalar(4).add(at);
     camera.lookAt(at);
     camera.left=-span*w/(2*h); camera.right=-camera.left;
-    camera.top=span/2; camera.bottom=-span/2;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+    camera.top=span/2;camera.bottom=-span/2;
+    camera.updateProjectionMatrix();camera.updateMatrixWorld();
     return path.map(pt=>{
       const v=pt.clone().project(camera);
       return [(v.x+1)*w/2,(1-v.y)*h/2];
     });
   }
   function draw(value) {
-    for (const link of links) link.pose(value*unit);
-    renderer.render(scene,camera);
+    current=value;pose(value*unit);
+    render(scene,camera);
   }
-  function orbit(dx,dy) {yaw-=dx*.5; pitch=clamp(pitch+dy*.42,8,82)}
-  function reset() {[yaw,pitch]=views[id]}
-  return {load,frame,draw,orbit,reset};
+  function orbit(dx,dy){yaw-=dx*.5;pitch=clamp(pitch+dy*.42,7,82)}
+  return {load,frame,draw,orbit,reset,prepareArm};
 }
