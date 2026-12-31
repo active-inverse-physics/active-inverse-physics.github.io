@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="experiments.css?v=2">
   <script defer src="experiments.js?v=3"></script>
   <link rel="stylesheet" href="explorer/explorer.css?v=3">
-  <script type="module" src="explorer/explorer.js?v=3"></script>
+  <script type="module" src="explorer/explorer.js?v=4"></script>
 </head>
 <body id="top">
   <a class="skip" href="#tldr">Skip to TL;DR</a>
@@ -120,7 +120,7 @@
 
     <section id="explore" aria-labelledby="explore-title">
       <h2 id="explore-title">Explore the asset library</h2>
-      <p>Our MuJoCo collection spans <strong>451 objects in 91 families</strong>. The robot grasps 392 objects and presses the other 59. Explore 12 examples with a Pro-m6-696 arm or inspect each mechanism on its own.</p>
+      <p>Our MuJoCo collection spans <strong>451 objects in 91 families</strong>. The robot grasps 392 objects and presses the other 59. The 12 interactive examples are scaled for the Pro-m6-696 demo. Recorded grasps use the original models.</p>
       <p class="intro" id="explore-help">Select an object to watch the arm follow its motion.</p>
       <div class="explorer">
         <div class="experiment" hidden>
@@ -136,7 +136,7 @@
             </div>
           </div>
           <div class="model-stage">
-            <img class="model-still" alt="A white and blue robot arm pulling a wooden drawer" src="explorer/preview/drawer-arm.webp" width="1152" height="648" loading="lazy">
+            <img class="model-still" alt="A white and blue robot arm pulling a wooden drawer" src="explorer/preview/drawer-arm.webp?v=3" width="1152" height="648" loading="lazy">
             <canvas aria-hidden="true"></canvas>
             <svg class="joint-path" aria-hidden="true" hidden>
               <polyline/><circle r="3.5"/><circle r="3.5"/>
@@ -169,40 +169,40 @@
             <button type="button" data-group="devices" aria-pressed="false">Mechanisms</button>
           </div>
           <div class="asset-choices" role="group" aria-label="Choose an object">
-            <a href="explorer/replay/drawer.mp4" data-asset="drawer" data-family="home">
+            <a href="explorer/replay/drawer.mp4?v=3" data-asset="drawer" data-family="home">
               <img src="explorer/preview/drawer.webp" alt="" width="384" height="224" loading="lazy">Drawer cabinet
             </a>
-            <a href="explorer/replay/tilt.mp4" data-asset="tilt" data-family="home">
+            <a href="explorer/replay/tilt.mp4?v=3" data-asset="tilt" data-family="home">
               <img src="explorer/preview/tilt.webp" alt="" width="384" height="224" loading="lazy">Tilt-out bin
             </a>
-            <a href="explorer/replay/microwave.mp4" data-asset="microwave" data-family="home">
+            <a href="explorer/replay/microwave.mp4?v=3" data-asset="microwave" data-family="home">
               <img src="explorer/preview/microwave.webp" alt="" width="384" height="224" loading="lazy">Microwave
             </a>
-            <a href="explorer/replay/oven.mp4" data-asset="oven" data-family="home">
+            <a href="explorer/replay/oven.mp4?v=3" data-asset="oven" data-family="home">
               <img src="explorer/preview/oven.webp" alt="" width="384" height="224" loading="lazy">Countertop oven
             </a>
-            <a href="explorer/replay/toaster.mp4" data-asset="toaster" data-family="home">
+            <a href="explorer/replay/toaster.mp4?v=3" data-asset="toaster" data-family="home">
               <img src="explorer/preview/toaster.webp" alt="" width="384" height="224" loading="lazy">Toaster
             </a>
-            <a href="explorer/replay/fryer.mp4" data-asset="fryer" data-family="home">
+            <a href="explorer/replay/fryer.mp4?v=3" data-asset="fryer" data-family="home">
               <img src="explorer/preview/fryer.webp" alt="" width="384" height="224" loading="lazy">Air fryer
             </a>
-            <a href="explorer/replay/128.mp4" data-asset="128" data-family="devices" data-clip="explorer/128.mp4">
+            <a href="explorer/replay/128.mp4?v=3" data-asset="128" data-family="devices" data-clip="explorer/128.mp4">
               <img src="explorer/preview/128.webp" alt="" width="384" height="224" loading="lazy">Hinged lid
             </a>
-            <a href="explorer/replay/225.mp4?v=2" data-asset="225" data-family="devices" data-clip="explorer/225.mp4">
+            <a href="explorer/replay/225.mp4?v=3" data-asset="225" data-family="devices" data-clip="explorer/225.mp4">
               <img src="explorer/preview/225.webp" alt="" width="384" height="224" loading="lazy">Boom gate
             </a>
-            <a href="explorer/replay/269.mp4" data-asset="269" data-family="devices" data-clip="explorer/269.mp4">
+            <a href="explorer/replay/269.mp4?v=3" data-asset="269" data-family="devices" data-clip="explorer/269.mp4">
               <img src="explorer/preview/269.webp" alt="" width="384" height="224" loading="lazy">Turntable
             </a>
-            <a href="explorer/replay/294.mp4?v=2" data-asset="294" data-family="devices" data-clip="explorer/294.mp4">
+            <a href="explorer/replay/294.mp4?v=3" data-asset="294" data-family="devices" data-clip="explorer/294.mp4">
               <img src="explorer/preview/294.webp?v=2" alt="" width="384" height="224" loading="lazy">Platform lift
             </a>
-            <a href="explorer/replay/391.mp4?v=2" data-asset="391" data-family="devices" data-clip="explorer/391.mp4">
+            <a href="explorer/replay/391.mp4?v=3" data-asset="391" data-family="devices" data-clip="explorer/391.mp4">
               <img src="explorer/preview/391.webp" alt="" width="384" height="224" loading="lazy">Barrel bolt
             </a>
-            <a href="explorer/replay/130.mp4?v=2" data-asset="130" data-family="devices" data-clip="explorer/130.mp4">
+            <a href="explorer/replay/130.mp4?v=3" data-asset="130" data-family="devices" data-clip="explorer/130.mp4">
               <img src="explorer/preview/130.webp" alt="" width="384" height="224" loading="lazy">Lever valve
             </a>
           </div>

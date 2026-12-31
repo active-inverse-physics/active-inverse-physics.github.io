@@ -12,16 +12,16 @@ const selected = new Map();
 const ruler = get('.scale-reference');
 const focus = get('.focus-view');
 const copy = {
-  drawer: 'The top drawer slides straight out on rails. Switch to the tilt-out bin to try the same handle with a different joint.',
+  drawer: 'The top drawer slides straight out on rails. Compare its path with the arc of the tilt-out bin.',
   tilt: 'The bin pivots about its lower edge. The handle follows an arc even though the front looks just like the sliding drawer.',
   microwave: 'A vertical hinge on the left makes the handle sweep sideways as the door opens.',
   oven: 'The door tilts down about a horizontal hinge below the rack.',
-  toaster: 'The front lever travels 65 mm straight down along the guide beside the timer.',
+  toaster: 'The front lever slides straight down the guide beside the timer.',
   fryer: 'The basket slides forward while the housing and controls stay in place.',
   128: 'The handle rises and moves back as the lid pivots around its rear hinge.',
   225: 'The barrier rises around a pivot inside the post. Follow the arc at the free end.',
   269: 'The handle traces a full circle while the base stays still.',
-  294: 'This tabletop lift has a 258 × 160 mm base and 97 mm of vertical travel. For every 10 mm the platform rises, the counterweight drops 6 mm.',
+  294: 'For every 10 mm the platform rises, the counterweight on the right drops 6 mm.',
   391: 'The bolt slides along a straight guide. Pull it left to clear the keeper on the right.',
   130: 'The lever turns a quarter circle around the vertical valve stem.'
 };
@@ -203,7 +203,7 @@ function loadModel() {
   frame();
 }
 
-function armPoster() { return 'explorer/preview/'+active.dataset.asset+'-arm.webp?v=2'; }
+function armPoster() { return 'explorer/preview/'+active.dataset.asset+'-arm.webp?v=3'; }
 
 function setMode(next,autoplay=false) {
   stop();
@@ -251,7 +251,7 @@ async function prepare() {
   if (loading || scene || failed || !live()) return;
   loading=true;
   try {
-    const {makeScene}=await import('./scene.js?v=3');
+    const {makeScene}=await import('./scene.js?v=4');
     const viewer=makeScene(canvas);
     try {
       await viewer.prepareArm();

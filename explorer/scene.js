@@ -1,7 +1,7 @@
 import * as T from './three.min.js?v=2';
 import mechanisms from './models.js?v=2';
 import household from './additions.js';
-import motion from './motion.js?v=2';
+import motion from './motion.js?v=3';
 import {studio,materials,buildPart} from './studio.js';
 import {contactPass} from './contact.js';
 import {loadArm,mountHeight} from './arm/arm.js';
@@ -10,7 +10,7 @@ const models={...household,...mechanisms};
 const rad=Math.PI/180, clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 // Object azimuth and elevation, initial joint position, then arm view.
 const views={
-  drawer:[31,22,235,48,16], tilt:[29,27,35,45,18],
+  drawer:[31,22,235,42,15], tilt:[29,27,35,42,15],
   microwave:[24,19,34,21,17], oven:[25,24,39,36,19],
   toaster:[35,32,17,33,21], fryer:[31,22,69,36,19],
   128:[40,24,40,35,20], 225:[-22,17,25,-47,19],
@@ -23,7 +23,10 @@ export function makeScene(canvas) {
   const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,.02,12);
   camera.up.set(0,0,1);
   const room=studio(scene,renderer), render=contactPass(renderer);
-  const set=new T.Group();
+  // All object geometry, pivots, cables and prismatic movement share one
+  // uniform display scale. The Pro-m6-696 remains in the URDF's metre frame.
+  const set=new T.Group(), object=new T.Group();
+  set.add(object);
   scene.add(set);
   let unit,id,robot,pending,withArm=false,parts=[],support,model,profile;
   let current,yaw,pitch,width,height,points,path,detail;
@@ -86,7 +89,7 @@ export function makeScene(canvas) {
     for(let i=0;i<=144;i++){
       parts[1].pose(lo+(hi-lo)*i/144);
       matrix.updateMatrix();
-      path.push(grip.clone().applyMatrix4(matrix.matrix));
+      path.push(grip.clone().applyMatrix4(matrix.matrix).multiplyScalar(object.scale.x));
     }
     const n=withArm||hi-lo>3?16:5;
     const sample=[];
@@ -128,17 +131,19 @@ export function makeScene(canvas) {
       id=key;model=models[id];profile=motion[id];
       parts=model.parts.map(part=>buildPart(part,getMaterial));
       for(const line of model.cables||[])parts.push(cable(line));
-      parts.forEach(({node})=>set.add(node));
+      object.scale.setScalar(profile.scale ?? 1);
+      parts.forEach(({node})=>object.add(node));
     }
     robot?.root.removeFromParent();
     clear(support); support=null;
     withArm=includeArm&&!!robot&&!!profile;
     if(withArm)mount();
-    unit=model.parts[1].rotate?rad:.001;
-    current=views[id][2];
+    const rotation=model.parts[1].rotate;
+    unit=rotation ? rad : .001/object.scale.x;
+    current=views[id][2]*(rotation ? 1 : object.scale.x);
     measure();
     reset();
-    return {min:model.range[0]/unit,max:model.range[1]/unit,start:current,rotation:model.parts[1].rotate};
+    return {min:model.range[0]/unit,max:model.range[1]/unit,start:current,rotation};
   }
   function frame(w,h,dpr=window.devicePixelRatio,focus=false) {
     const ratio=Math.min(dpr,2,Math.sqrt(1250000/(w*h)));
@@ -161,7 +166,8 @@ export function makeScene(canvas) {
     }
     const full=projected(points);
     const bench=['294','225','391','130'].includes(id);
-    const fill=bench ? .922 : .88;
+    const cabinet=id==='drawer'||id==='tilt';
+    const fill=bench ? .922 : cabinet ? .815 : .88;
     let {x,y}=full,span=full.span/(withArm ? fill : .84);
     if(focus && withArm){
       // A large cabinet fills most of the frame even with the arm visible.
