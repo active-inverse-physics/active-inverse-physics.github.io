@@ -35,7 +35,7 @@
 .experiment-head .switch button { padding: 5px 12px }
 .model-stage { position: relative; flex: 1; min-height: 307px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none }
 .model-stage:active { cursor: grabbing }
-.experiment:not(.show-clip) .joint-tools[hidden] { display: flex !important; visibility: hidden }
+.experiment:not(.show-replay) .joint-tools[hidden] { display: flex !important; visibility: hidden }
 .model-stage canvas, .model-still, .joint-path { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none }
 .joint-path { color: var(--accent); stroke-width: 1.75; overflow: hidden; filter: drop-shadow(0 0 1px white) }
 .joint-path polyline { stroke-dasharray: 3 5 }
@@ -71,7 +71,7 @@
 .joint-tools input::-webkit-slider-thumb { appearance: none; width: 17px; height: 17px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px white }
 .joint-tools input::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: var(--accent); border: 2px solid white }
 .joint-tools output { min-width: 76px; text-align: right; color: var(--accent); font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums }
-.experiment.show-clip { background: #f7f7f5 }
+.experiment.show-replay { background: #f7f7f5 }
 .grasp { flex: 1; display: grid; align-items: center; justify-items: center; padding: 10px; min-height: 345px }
 .grasp video { width: 100%; height: auto; aspect-ratio: 16/9; max-height: 342px; background: white; border-radius: 6px }
 .explore-note { margin: 12px auto 0; font-size: 14px; line-height: 1.55; color: var(--muted) }
@@ -98,8 +98,6 @@
 @media (max-width: 550px) {
   .asset-title p { font-size: 11px }
   .experiment-head { flex-wrap: wrap; gap: 7px }
-  .experiment-head:has([data-mode=clip]:not([hidden])) .asset-title { width: 100%; display:flex; justify-content: space-between; align-items: center }
-  .experiment-head:has([data-mode=clip]:not([hidden])) .switch { width:100% }
   .experiment-head .switch button { flex: 1; white-space: nowrap }
   .focus-view, .home-view { font-size: 14px }
   .library { gap: 8px }

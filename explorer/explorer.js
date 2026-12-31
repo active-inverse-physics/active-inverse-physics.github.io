@@ -29,20 +29,17 @@ const initialId = new URLSearchParams(location.search).get('asset');
 let active = choices.find(a=>a.dataset.asset===initialId) || choices[0];
 let mode = 'arm', scene, range, value, trace, gesture;
 let zoomed = false, armReady = false, failed = false;
-const replay = () => failed || (mode === 'arm' && scene && !armReady);
-const live = () => mode !== 'clip' && !replay();
+const replay = () => failed || (mode === 'arm' && !!scene && !armReady);
+const live = () => !replay();
 let queued, animation, loading = false;
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
 function describe() {
-  const recorded = mode === 'clip', withArm = mode === 'arm';
+  const withArm = mode === 'arm';
   title.textContent = active.textContent.trim();
-  get('#asset-type').textContent = recorded ? 'MuJoCo · Recorded grasp'
-    : replay() ? 'Pro-m6-696 · Kinematic replay'
+  get('#asset-type').textContent = replay() ? 'Pro-m6-696 · Kinematic replay'
     : withArm ? 'Pro-m6-696 · Kinematic demo' : 'Interactive 3D model';
-  get('#explore-help').textContent = recorded && failed ? 'This recording shows the original gripper test in MuJoCo.' : recorded
-    ? 'Watch a recorded gripper test in MuJoCo. Choose “With arm” to return to the interactive demo.'
-    : replay() ? 'Use the video controls to explore the recorded arm motion.'
+  get('#explore-help').textContent = replay() ? 'Use the video controls to explore the arm motion.'
     : 'Drag the teal point to move the joint. Drag anywhere else to rotate the view.';
   const note = get('.explore-note');
   note.textContent = copy[active.dataset.asset];
@@ -53,11 +50,8 @@ function describe() {
     a.hidden = a.dataset.family !== active.dataset.family;
   });
   families.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.group === active.dataset.family)));
-  modes.forEach(b => {
-    b.setAttribute('aria-pressed',String(b.dataset.mode === mode));
-    b.hidden = (b.dataset.mode === 'clip' && !active.dataset.clip) || (b.dataset.mode === 'model' && failed);
-  });
-  get('.experiment-head .switch').hidden = modes.filter(b=>!b.hidden).length < 2;
+  modes.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.mode === mode)));
+  get('.experiment-head .switch').hidden = failed;
   focus.hidden = !withArm;
   focus.setAttribute('aria-pressed',String(zoomed));
   focus.title = zoomed ? 'Show full arm' : 'Zoom in on object';
@@ -212,20 +206,20 @@ function setMode(next,autoplay=false) {
   range=null;
   trace=null;
   mode=next;
-  const clip=!live();
-  panel.classList.toggle('show-clip',clip);
-  get('.grasp').hidden= !clip;
-  stage.hidden=clip;
-  get('.joint-tools').hidden=clip || !scene;
+  const showReplay = replay();
+  panel.classList.toggle('show-replay',showReplay);
+  get('.grasp').hidden = !showReplay;
+  stage.hidden = showReplay;
+  get('.joint-tools').hidden = showReplay || !scene;
   describe();
   const poster=armPoster();
-  if (clip) {
-    const url=mode==='clip'?active.dataset.clip:active.getAttribute('href');
+  if (showReplay) {
+    const url=active.getAttribute('href');
     if (video.getAttribute('src') !== url) {
       video.hidden=false;
       link.hidden=true;
       link.href=url;
-      video.poster=mode==='clip'?active.querySelector('img').src:poster;
+      video.poster=poster;
       video.setAttribute('aria-label',get('#asset-type').textContent+' with '+title.textContent);
       video.src=url;
       video.load();
@@ -245,10 +239,10 @@ video.addEventListener('error',()=>{video.hidden=true;link.hidden=false});
 function fallback() {
   failed=true;
   scene=null;
-  setMode(mode==='clip'?'clip':'arm');
+  setMode('arm');
 }
 async function prepare() {
-  if (loading || scene || failed || !live()) return;
+  if (loading || scene || failed) return;
   loading=true;
   try {
     const {makeScene}=await import('./scene.js?v=4');
@@ -259,7 +253,7 @@ async function prepare() {
     } catch { /* Keep the object-only viewer and the rendered arm replay. */ }
     if(failed)return;
     scene=viewer;
-    if(mode!=='clip')setMode(mode);
+    setMode(mode);
   } catch { fallback(); }
   finally { loading=false; }
 }
@@ -271,7 +265,7 @@ function choose(a) {
   if(active===a)return;
   active=a;
   value=null;
-  setMode(mode==='clip'&&!a.dataset.clip?'arm':mode,true);
+  setMode(mode,true);
 }
 families.forEach(button=>button.addEventListener('click',()=>{
   const name=button.dataset.group;
