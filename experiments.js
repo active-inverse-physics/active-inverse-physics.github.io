@@ -1,148 +1,245 @@
-// The chapter times follow the cuts in the three recordings (seconds).
-(() => {
-  const section = document.getElementById('experiments');
-  const get = selector => section.querySelector(selector);
-  const player = get('.study-player');
-  const video = get('video');
-  const tabs = [...section.querySelectorAll('[data-study]')];
-  const caption = get('figcaption');
-  const play = get('.study-toggle');
-  const seek = get('.study-seek');
-  const clock = get('.study-clock');
-  const chapter = get('.study-chapter select');
-  const rate = get('.study-rate');
-  const expand = get('.study-expand');
-  const studies = {
-    households: {
-      duration: 93.8,
-      label: video.getAttribute('aria-label'),
-      caption: caption.textContent,
-      chapters: [[0,'Drawer cabinet'], [13.4,'Dishwasher'], [26.8,'Microwave'],
-        [40.2,'Refrigerator'], [53.6,'Toaster'], [67,'Countertop oven'], [80.4,'Window']]
-    },
-    checkpoints: {
-      duration: 1103 / 30,
-      label: 'Predicted and measured motion at different RSI checkpoints',
-      caption: 'R0 predicts that the turntable handle slides. By R2, the predicted path follows the measured arc. On the sliding bolt, R15 finds the stop on the third probe, leaving the fourth to check the fit.',
-      chapters: [[0,'Overview'], [5.7,'Turntable'], [14.7,'Telescopic rail'],
-        [23.7,'Sliding bolt'], [32.7,'Results']]
-    },
-    noise: {
-      duration: 43.8,
-      label: 'Motion predictions under high and low measurement noise',
-      caption: 'These six examples show high and low measurement noise during probing. On the telescopic rail, predicted travel rises from 61.5 mm at R6 to 108.7 mm at R10, close to the measured 108.6 mm. The final scores include all three noise levels.',
-      chapters: [[0,'Overview'], [4,'Yarn winder'], [9.8,'Cam lift'], [15.6,'Telescopic rail'],
-        [21.4,'Counterweighted lift'], [27.2,'Syringe plunger'], [33,'Sliding bolt'], [38.8,'Results']]
-    }
-  };
-  let current = studies.households;
-  const time = seconds => Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0');
-  function update() {
-    const seconds = video.currentTime;
-    const end = Math.round(current.duration);
-    const shown = video.ended ? end : Math.floor(seconds);
-    seek.value = seconds;
-    seek.style.setProperty('--played', (100*seconds/current.duration) + '%');
-    clock.textContent = time(shown) + ' / ' + time(end);
-    seek.setAttribute('aria-valuetext',time(shown) + ' of ' + time(end));
-    const index = current.chapters.filter(([start])=>seconds + .001 >= start).length - 1;
-    if (chapter.selectedIndex !== index) chapter.selectedIndex = index;
-  }
-  function updateButton() {
-    const paused = video.paused || video.ended;
-    play.children[0].toggleAttribute('hidden',!paused);
-    play.children[1].toggleAttribute('hidden',paused);
-    play.title = paused ? 'Play' : 'Pause';
-    play.setAttribute('aria-label',play.title);
-  }
-  function load(tab) {
-    current = studies[tab.dataset.study];
-    tabs.forEach(item=>item.setAttribute('aria-pressed',String(item===tab)));
-    video.setAttribute('aria-label',current.label);
-    video.poster = tab.href.replace('.mp4', '.jpg');
-    caption.textContent = current.caption;
-    seek.max = current.duration;
-    chapter.replaceChildren(...current.chapters.map(([start,name])=>new Option(name,start)));
-    video.playbackRate = Number(rate.value);
-    update();
-    updateButton();
-  }
-  function start() {
-    video.play().catch(error=>{
-      if (error.name !== 'AbortError') updateButton();
-    });
-  }
-  function toggle() {
-    if (video.paused || video.ended) start();
-    else video.pause();
-  }
-  function jump(target) {
-    // Seeking the untouched poster must load a frame even while paused.
-    if (video.readyState === 0 && video.paused && video.preload === 'none') {
-      video.preload = 'metadata';
-      video.load();
-    }
-    video.currentTime = Math.min(current.duration,Math.max(0,target));
-    update();
-  }
-  for (const tab of tabs) {
-    tab.setAttribute('role','button');
-    tab.addEventListener('keydown',event=>{
-      if (event.key===' ') { event.preventDefault(); tab.click(); }
-    });
-    tab.addEventListener('click',event=>{
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || video.error) return;
-      event.preventDefault();
-      if (current !== studies[tab.dataset.study]) {
-        video.pause();
-        video.src = tab.href;
-        video.load();
-        load(tab);
+import {catalog,comparison} from './explorer/studies.js';
+
+const section=document.querySelector('#experiments');
+const get=s=>section.querySelector(s);
+const all=s=>[...section.querySelectorAll(s)];
+const tabs=all('[data-study]'), list=get('.study-list'), choices=get('.study-choices');
+const slider=get('#study-time'), run=get('.study-run'), help=get('#study-help');
+const panes=all('.study-pane').map(el=>({
+  name:el.querySelector('strong'),action:el.querySelector('figcaption span'),
+  reading:el.querySelector('.reading'),force:el.querySelector('.force'),
+  box:el.querySelector('.study-object'),image:el.querySelector('img'),
+  canvas:el.querySelector('canvas'),path:el.querySelector('.study-path'),
+  trace:el.querySelector('.study-trace polyline'),marker:el.querySelector('.study-trace line')
+}));
+const canvases=panes.map(p=>p.canvas), selections=new Map();
+let study, data, index, view, paths, requested, failed=false, loading=false;
+let animation=0, gesture, lastPaths;
+const image=name=>'explorer/experiments/'+name+'.webp';
+function button(kind,id,text) {
+  const b=document.createElement('button');
+  b.type='button';b.dataset[kind]=id;b.textContent=text;
+  return b;
+}
+function setRun(on) {
+  run.title=on?'Pause motion':'Run the command';
+  run.setAttribute('aria-label',run.title);
+  run.children[0].toggleAttribute('hidden',on);
+  run.children[1].toggleAttribute('hidden',!on);
+}
+function stop(){
+  if(animation)cancelAnimationFrame(animation);
+  animation=0;
+  setRun(false);
+}
+function move(i) {
+  index=i;
+  const time=data.times[i],end=data.times.at(-1);
+  const label=time.toFixed(2)+' s';
+  slider.value=i;
+  slider.setAttribute('aria-valuetext',label);
+  slider.style.setProperty('--pos',(i/(data.times.length-1)*100)+'%');
+  get('output').value=label+' / '+end.toFixed(2)+' s';
+  panes.forEach((p,k)=>{
+    const {values,unit,force}=data.panels[k];
+    p.reading.textContent=values[i].toFixed(1)+unit;
+    p.force.textContent=force?force[i].toFixed(2)+' N':'';
+    const x=360*time/end;
+    p.marker.setAttribute('x1',x);p.marker.setAttribute('x2',x);
+  });
+  schedule();
+}
+function schedule(){
+  if(requested||!view)return;
+  requested=requestAnimationFrame(()=>{
+    requested=0;
+    if(!view||!panes[0].box.clientWidth)return;
+    const w=panes[0].box.clientWidth,h=panes[0].box.clientHeight;
+    paths=view.draw(canvases,index,w,h,Math.max(1.5,window.devicePixelRatio));
+    panes.forEach((p,k)=>{
+      p.canvas.hidden=false;
+      p.image.hidden=true;
+      const trace=paths[k], [cx,cy]=trace[index];
+      if(paths!==lastPaths){
+        const points=trace.map(([x,y])=>x.toFixed(1)+','+y.toFixed(1)).join(' ');
+        p.path.children[0].setAttribute('points',points);
+        p.path.children[1].setAttribute('points',points);
       }
-      start();
+      const dot=p.path.lastElementChild;
+      dot.setAttribute('cx',cx);dot.setAttribute('cy',cy);
+      p.path.removeAttribute('hidden');
     });
+    lastPaths=paths;
+  });
+}
+
+function caption(){
+  const text=data.note||view?.note()||{
+    appearance:'Only the finish changes. The motion and force readings match the original.',
+    scale:'The two models are shown at the same scale, so their dimensions can be compared directly.',
+    physics:'The surfaces look the same. Compare the reaction forces at the start of the command.'
+  }[data.choice];
+  get('#study-caption').textContent=text;
+  const graph=study==='households'?'Curves show reaction force (0–30 N).':'Curves show travel in the units above.';
+  help.textContent=(failed?'Static views at '+(study==='households'?'1.74':'1.15')+' s. Move the slider to inspect the readings. '
+    :'Drag either object to rotate both views. Scrub the slider or either curve to compare motion. ')+graph;
+}
+function useImages(){
+  panes.forEach((p,k)=>{
+    const {id,version,label}=data.panels[k];
+    const suffix=['baseline','truth','physics'].includes(version)?'':'-'+version;
+    p.image.src=image(id+suffix);p.image.alt=data.label+' · '+label;
+    p.image.hidden=false;p.canvas.hidden=true;
+    p.path.setAttribute('hidden','');
+  });
+}
+function fallback(){
+  failed=true;view=null;paths=null;
+  useImages();caption();
+}
+async function prepare(){
+  if(view||loading||failed)return;
+  loading=true;
+  try{
+    const {makeStudyView}=await import('./explorer/study-view.js');
+    view=makeStudyView(schedule,fallback);
+    view.load(data.panels);caption();schedule();
+  }catch(e){console.warn('3D comparison unavailable',e);fallback()}
+  finally{loading=false}
+}
+function show(id,choice,keepTime=false) {
+  stop();gesture=null;paths=null;
+  const old=data;
+  data=comparison(study,id,choice);
+  selections.set(study,{id,choice:data.choice});
+  get('#study-object').textContent=data.label;
+  get('#study-command').textContent=data.info;
+  get('.study-board').dataset.compare=data.choice;
+  for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.case===id));
+  if(!keepTime){
+    choices.replaceChildren(...Object.entries(data.options).map(([key,text])=>{
+      const b=button('choice',key,text);
+      b.addEventListener('click',()=>{if(data.choice!==key)show(id,key,true)});
+      return b;
+    }));
   }
-  chapter.addEventListener('change',()=>{ jump(Number(chapter.value)); start() });
-  rate.addEventListener('change',()=>{video.playbackRate=Number(rate.value)});
-  seek.addEventListener('input',()=>jump(seek.valueAsNumber));
-  seek.addEventListener('keydown',event=>{
-    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)) {
-      event.preventDefault();
-      jump(video.currentTime + (['ArrowLeft','ArrowDown'].includes(event.key) ? -1 : 1));
+  choices.setAttribute('aria-label',study==='households'?'Choose a variant':'Choose an RSI checkpoint');
+  for(const b of choices.children)b.setAttribute('aria-pressed',String(b.dataset.choice===data.choice));
+  slider.max=data.times.length-1;
+  panes.forEach((p,k)=>{
+    const m=data.panels[k];
+    p.name.textContent=m.label;
+    p.action.textContent=m.action;
+    p.force.hidden=!m.force;
+    const values=m.force||m.values;
+    const limit=m.force?30:Math.max(1,...data.panels.filter(b=>b.unit===m.unit).flatMap(b=>b.values));
+    p.trace.setAttribute('points',values.map((v,i)=>
+      (360*data.times[i]/data.times.at(-1)).toFixed(1)+','+(36-32*v/limit).toFixed(2)).join(' '));
+  });
+  if(view)view.load(data.panels,keepTime);
+  else useImages();
+  caption();
+  // Dynamics has the same exterior. Start on the early reaction-force
+  // comparison highlighted in each original household experiment.
+  const changeMoment=data.choice==='physics'||old?.choice==='physics';
+  move(keepTime&&!changeMoment?index:data.start);
+}
+function selectStudy(name){
+  study=name;
+  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.study===name));
+  const items=catalog(study);
+  list.style.setProperty('--count',items.length);
+  list.dataset.count=items.length;
+  list.replaceChildren(...items.map(({id,label,noise})=>{
+    const b=button('case',id,label);
+    const pic=new Image(126,82);
+    pic.src=image(id);pic.alt='';pic.loading='lazy';b.prepend(pic);
+    if(noise){
+      const n=document.createElement('small');n.textContent=noise+' noise';b.append(n);
+    }
+    b.addEventListener('click',()=>{if(data.id!==id)show(id,study==='households'?data.choice:undefined)});
+    return b;
+  }));
+  const previous=selections.get(study);
+  show(previous?.id||items[0].id,previous?.choice);
+}
+function nearest(t) {
+  let i=0;
+  while(i<data.times.length-1&&(data.times[i]+data.times[i+1])/2<t)i++;
+  return i;
+}
+run.addEventListener('click',()=>{
+  if(animation){stop();return}
+  // Start a full stroke from the overview. Resume a paused partial stroke.
+  if(index===data.start||index===data.times.length-1)move(0);
+  const begin=performance.now(),offset=data.times[index],end=data.times.at(-1);
+  setRun(true);
+  function tick(now){
+    const t=Math.min(end,offset+(now-begin)/1800);
+    const i=nearest(t);
+    if(i!==index)move(i);
+    if(t>=end)stop();else animation=requestAnimationFrame(tick);
+  }
+  animation=requestAnimationFrame(tick);
+});
+slider.addEventListener('pointerdown',stop);
+slider.addEventListener('input',()=>{stop();move(slider.valueAsNumber)});
+get('.study-reset').addEventListener('click',()=>{stop();view?.reset();move(data.start)});
+tabs.forEach(b=>b.addEventListener('click',()=>{if(b.dataset.study!==study)selectStudy(b.dataset.study)}));
+panes.forEach((p,k)=>{
+  const plot=p.marker.ownerSVGElement;
+  function scrub(e){
+    const box=plot.getBoundingClientRect();
+    move(nearest((e.clientX-box.left)/box.width*data.times.at(-1)));
+  }
+  plot.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    stop();plot.setPointerCapture(e.pointerId);scrub(e);
+  });
+  plot.addEventListener('pointermove',e=>{
+    if(plot.hasPointerCapture(e.pointerId))scrub(e);
+  });
+  p.box.addEventListener('pointerdown',e=>{
+    if(!paths||gesture||e.button!==0)return;
+    stop();
+    const r=p.box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    const [gx,gy]=paths[k][index];
+    const stroke=paths[k].some(([a,b])=>Math.hypot(a-gx,b-gy)>14);
+    gesture={id:e.pointerId,x,y,drag:stroke&&Math.hypot(x-gx,y-gy)<20,dx:x-gx,dy:y-gy};
+    p.box.setPointerCapture(e.pointerId);
+  });
+  p.box.addEventListener('pointermove',e=>{
+    if(!view||gesture?.id!==e.pointerId)return;
+    const r=p.box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    if(gesture.drag){
+      let distance=Infinity,target=index;
+      paths[k].forEach(([a,b],i)=>{
+        const d=Math.hypot(a-x+gesture.dx,b-y+gesture.dy);
+        if(d<distance){target=i;distance=d}
+      });
+      move(target);
+    }else{
+      view.orbit(x-gesture.x,y-gesture.y);
+      gesture.x=x;gesture.y=y;schedule();
     }
   });
-  video.addEventListener('timeupdate',update);
-  video.addEventListener('loadedmetadata',()=>{video.playbackRate=Number(rate.value);update()});
-  ['play','pause','ended'].forEach(name=>video.addEventListener(name,updateButton));
-  play.addEventListener('click',toggle);
-  video.addEventListener('click',toggle);
-  // On iPhones the media element may be the only available fullscreen surface.
-  const canExpand = document.fullscreenEnabled && player.requestFullscreen;
-  if (canExpand || video.webkitEnterFullscreen) {
-    expand.addEventListener('click',async()=>{
-      if (document.fullscreenElement===player) { await document.exitFullscreen(); return; }
-      if (canExpand) {
-        try { await player.requestFullscreen(); return; } catch { /* Try native playback. */ }
-      }
-      if (video.webkitEnterFullscreen) {
-        if (!video.readyState) {
-          video.addEventListener('loadedmetadata',()=>video.webkitEnterFullscreen(),{once:true});
-          start();
-        } else video.webkitEnterFullscreen();
-      } else window.open(video.src,'_blank','noopener');
-    });
-    document.addEventListener('fullscreenchange',()=>{
-      expand.title = document.fullscreenElement===player ? 'Exit full screen' : 'Full screen';
-      expand.setAttribute('aria-label',expand.title);
-    });
-  } else expand.hidden=true;
-  video.addEventListener('error',()=>{
-    get('.study-tools').hidden=true;
-    video.controls=true;
-    caption.textContent='Select a video title above to open the recording directly.';
-  });
-  load(tabs[0]);
-  player.classList.add('enhanced');
-  get('.study-tools').hidden=false;
-  video.controls=false;
-})();
+  p.box.addEventListener('lostpointercapture',()=>{gesture=null});
+});
+get('.study-still').hidden=true;
+for(const el of [get('.study-tabs'),list,get('.study-board'),help])el.hidden=false;
+// Share a specific case without changing the independent asset library.
+const params=new URLSearchParams(location.search);
+const initial=tabs.find(b=>b.dataset.study===params.get('study'))?.dataset.study||'households';
+const entry=catalog(initial).find(v=>v.id===params.get('case'));
+if(entry){
+  const options=comparison(initial,entry.id).options;
+  const choice=Object.keys(options).find(key=>key===params.get('compare'));
+  selections.set(initial,{id:entry.id,choice});
+}
+selectStudy(initial);
+if('ResizeObserver' in window)new ResizeObserver(schedule).observe(panes[0].box);
+else window.addEventListener('resize',schedule);
+if('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry])=>{if(entry.isIntersecting)prepare();else stop()},{rootMargin:'200px'}).observe(section);
+}else prepare();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});

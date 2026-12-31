@@ -19,8 +19,8 @@
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=8">
   <script defer src="project.js?v=6"></script>
-  <link rel="stylesheet" href="experiments.css?v=2">
-  <script defer src="experiments.js?v=3"></script>
+  <link rel="stylesheet" href="experiments.css?v=3">
+  <script type="module" src="experiments.js?v=4"></script>
   <link rel="stylesheet" href="explorer/explorer.css?v=4">
   <script type="module" src="explorer/explorer.js?v=5"></script>
 </head>
@@ -264,40 +264,71 @@
 
     <section id="experiments" aria-labelledby="experiments-title">
       <h2 id="experiments-title">Experiments in motion</h2>
-      <div class="study-tabs" role="group" aria-label="Choose an experiment video">
-        <a href="media/experiments/households.mp4?v=2" data-study="households"><span>Household variants</span><small>1:34</small></a>
-        <a href="media/experiments/checkpoints.mp4?v=2" data-study="checkpoints"><span>RSI checkpoints</span><small>0:37</small></a>
-        <a href="media/experiments/noise.mp4?v=2" data-study="noise"><span>Noise conditions</span><small>0:44</small></a>
+      <div class="study-tabs" role="group" aria-label="Choose an experiment" hidden>
+        <button type="button" data-study="households" aria-pressed="true">Household variants</button>
+        <button type="button" data-study="checkpoints" aria-pressed="false">RSI checkpoints</button>
+        <button type="button" data-study="noise" aria-pressed="false">Noise conditions</button>
       </div>
-      <figure class="study-figure">
-        <div class="study-player">
-          <video width="2400" height="1350" preload="none" playsinline muted controls
-                 poster="media/experiments/households.jpg?v=2" src="media/experiments/households.mp4?v=2"
-                 aria-label="Five variants of each of seven household objects" aria-describedby="study-caption">
-            <a href="media/experiments/households.mp4?v=2">Watch the household variants video</a>
-          </video>
-          <div class="study-tools" hidden>
-            <button class="study-toggle" type="button" aria-label="Play" title="Play">
-              <svg class="filled" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.8a1 1 0 0 1 1.5-.87l14 8.2a1 1 0 0 1 0 1.74l-14 8.2A1 1 0 0 1 6 20.2z"/></svg>
-              <svg class="filled" aria-hidden="true" viewBox="0 0 24 24" hidden><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
-            </button>
-            <span class="study-clock" aria-hidden="true">0:00 / 1:34</span>
-            <input class="study-seek" type="range" min="0" max="93.8" value="0" step="0.01" aria-label="Video position">
-            <label class="study-chapter">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>
-              <select aria-label="Jump to a chapter" title="Jump to a chapter"></select>
-            </label>
-            <select class="study-rate" aria-label="Playback speed" title="Playback speed">
-              <option value="0.5">0.5×</option><option value="1" selected>1×</option>
-              <option value="1.5">1.5×</option><option value="2">2×</option>
-            </select>
-            <button type="button" class="study-expand" aria-label="Full screen" title="Full screen">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></svg>
-            </button>
-          </div>
+      <div class="study-list" role="group" aria-label="Choose an object" hidden></div>
+      <div class="study-board" hidden>
+        <div class="study-head">
+          <div><h3 id="study-object"></h3><p id="study-command"></p></div>
+          <div class="study-choices switch" role="group" aria-label="Compare with"></div>
         </div>
-        <figcaption id="study-caption" aria-live="polite">In the 35-object household pilot, the same pull slides one drawer out and tips another forward. The current study uses 25 of these objects for training and 10 for validation.</figcaption>
-      </figure>
+        <div class="study-pair">
+          <figure class="study-pane">
+            <figcaption><strong></strong><span></span></figcaption>
+            <div class="study-object">
+              <img alt="" width="420" height="306" hidden>
+              <canvas aria-hidden="true"></canvas>
+              <svg class="study-path" aria-hidden="true" hidden>
+                <polyline/><polyline/><circle r="4.5"/>
+              </svg>
+            </div>
+            <div class="study-measures"><span class="reading"></span><span class="force"></span></div>
+            <svg class="study-trace" aria-hidden="true" viewBox="0 0 360 40" preserveAspectRatio="none">
+              <polyline/><line y1="0" y2="40"/>
+            </svg>
+          </figure>
+          <figure class="study-pane">
+            <figcaption><strong></strong><span></span></figcaption>
+            <div class="study-object">
+              <img alt="" width="420" height="306" hidden>
+              <canvas aria-hidden="true"></canvas>
+              <svg class="study-path" aria-hidden="true" hidden>
+                <polyline/><polyline/><circle r="4.5"/>
+              </svg>
+            </div>
+            <div class="study-measures"><span class="reading"></span><span class="force"></span></div>
+            <svg class="study-trace" aria-hidden="true" viewBox="0 0 360 40" preserveAspectRatio="none">
+              <polyline/><line y1="0" y2="40"/>
+            </svg>
+          </figure>
+        </div>
+        <div class="study-tools">
+          <button class="study-run" type="button" title="Run the command" aria-label="Run the command">
+            <svg class="filled" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 3.8a1 1 0 0 1 1.5-.87l14 8.2a1 1 0 0 1 0 1.74l-14 8.2A1 1 0 0 1 6 20.2z"/></svg>
+            <svg class="filled" aria-hidden="true" viewBox="0 0 24 24" hidden><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+          </button>
+          <input id="study-time" type="range" min="0" max="90" value="58" step="1" aria-label="Experiment time" aria-describedby="study-help">
+          <output for="study-time" aria-live="off"></output>
+          <button class="study-reset" type="button" title="Reset time and view" aria-label="Reset time and view">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3.6 9.8a8.7 8.7 0 1 1 .8 6.6"/></svg>
+          </button>
+        </div>
+      </div>
+      <p id="study-caption" aria-live="polite">The same pull slides one drawer out and tips another forward.</p>
+      <p id="study-help" class="note" hidden></p>
+      <div class="study-still">
+        <figure><img src="explorer/experiments/drawer.webp" width="420" height="306" alt="Open sliding drawer" loading="lazy"><figcaption>Original · 380 mm</figcaption></figure>
+        <figure><img src="explorer/experiments/drawer-structure.webp" width="420" height="306" alt="Open tilt-out bin" loading="lazy"><figcaption>Bottom hinge · 40°</figcaption></figure>
+      </div>
+      <details class="study-about">
+        <summary>How were these comparisons made?</summary>
+        <p>The household pilot used seven objects with five variants each. We used 25 of these 35 models for training and 10 for validation. Each comparison applies the same command to the original and a variant, with a 30 N force limit.</p>
+        <p>The other two studies compare digital twins from different rounds of recursive self-improvement (RSI) with the simulated ground truth. Each twin was fitted after four probes and tested on a new command. Noise affected the probe measurements only.</p>
+        <p>These drawings follow the recorded joint motion. The readouts use rounded samples from the original experiment displays. Changing the view does not rerun the physics simulation.</p>
+      </details>
     </section>
 
     <section id="real">
