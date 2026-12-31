@@ -1,138 +1,104 @@
 WEBVTT
 
-00:00.400 --> 00:03.660
-This is Active Inverse Physics.
+00:00:00.500 --> 00:00:04.700
+How will this cabinet open when a robot pulls the handle?
 
-00:04.200 --> 00:06.550
-Can a robot predict what happens
+00:00:05.133 --> 00:00:08.700
+From the outside, these two look identical.
 
-00:06.620 --> 00:08.910
-on a pull it’s never tried?
+00:00:09.033 --> 00:00:12.100
+One drawer slides straight out.
 
-00:09.130 --> 00:11.840
-Some approaches use appearance alone
+00:00:12.500 --> 00:00:16.400
+The other tips forward on a hidden hinge.
 
-00:11.920 --> 00:14.810
-to predict how an object moves.
+00:00:17.033 --> 00:00:21.600
+That difference gives the robot a way to learn.
 
-00:15.270 --> 00:18.020
-These two cabinets look identical.
+00:00:21.933 --> 00:00:23.867
+In Active Inverse Physics,
 
-00:18.830 --> 00:20.850
-Can you tell how they open?
+00:00:23.867 --> 00:00:27.033
+the robot starts with a simple digital twin.
 
-00:22.080 --> 00:24.110
-Let’s pull both handles.
+00:00:27.233 --> 00:00:30.900
+Here, the twin predicts a straight line.
 
-00:24.250 --> 00:26.550
-One drawer slides out.
+00:00:31.200 --> 00:00:35.500
+But as the robot pulls, the handle traces an arc.
 
-00:26.640 --> 00:28.890
-The other bin tilts out.
+00:00:35.933 --> 00:00:38.300
+The robot uses motion and force
 
-00:29.340 --> 00:31.140
-Even two sliding drawers
+00:00:38.300 --> 00:00:41.533
+to work out what could explain the mismatch.
 
-00:31.220 --> 00:34.370
-can respond differently to a fast pull.
+00:00:42.000 --> 00:00:46.333
+Then it chooses a probe that can tell competing models apart.
 
-00:35.090 --> 00:37.460
-We build several digital twins.
+00:00:46.733 --> 00:00:50.733
+For instance, what happens when the robot lets go?
 
-00:37.530 --> 00:41.410
-Each offers a different
-explanation for the resistance.
+00:00:51.033 --> 00:00:54.833
+Does the drawer stay put, or spring back?
 
-00:42.050 --> 00:45.900
-We simulate possible actions on each twin.
+00:00:55.333 --> 00:00:58.233
+A new twin has to predict a later interaction
 
-00:45.970 --> 00:49.500
-Here, their predictions
-split when we let go.
+00:00:58.233 --> 00:01:00.633
+before the robot accepts it.
 
-00:50.100 --> 00:51.800
-The robot tries that action
+00:01:01.133 --> 00:01:05.833
+We built a collection of 451 simulated objects.
 
-00:51.870 --> 00:54.310
-and compares the motion
-with each prediction.
+00:01:06.100 --> 00:01:09.833
+91 objects from unseen families formed the test set.
 
-00:56.050 --> 00:58.060
-We fit a new twin.
+00:01:10.233 --> 00:01:14.933
+Could the twin predict motion, force and
+contact events under new commands?
 
-00:58.130 --> 01:02.880
-Before we accept it, it has to predict
-the next interaction better.
+00:01:15.433 --> 00:01:16.933
+With clean measurements,
 
-01:03.120 --> 01:04.590
-Remember that fast pull?
+00:01:16.933 --> 00:01:20.600
+just 4% of test sequences passed at first.
 
-01:04.660 --> 01:06.940
-We kept it out of the fitting process.
+00:01:20.933 --> 00:01:25.233
+Four fixed diagonal probes brought that to 61%.
 
-01:07.080 --> 01:09.690
-After four probes, both position errors
+00:01:25.533 --> 00:01:29.600
+Choosing the probes actively raised it to 82%.
 
-01:09.760 --> 01:11.780
-fell below five millimetres.
+00:01:30.033 --> 00:01:31.933
+Failures on training objects
 
-01:12.070 --> 01:14.530
-Across thirty-five simulated objects,
+00:01:31.933 --> 00:01:34.633
+also helped us improve the probing strategy.
 
-01:14.600 --> 01:18.910
-we test motion, force,
-and the timing of events.
+00:01:34.933 --> 00:01:39.000
+On this rail, an early version stopped short.
 
-01:19.070 --> 01:22.400
-Without noise, four probes
-raised the pass rate
+00:01:39.100 --> 00:01:42.800
+A later version found the stop to within a millimetre.
 
-01:22.470 --> 01:24.890
-from six percent to ninety-two.
+00:01:43.100 --> 00:01:45.833
+Across three noise levels, the average pass rate
 
-01:25.080 --> 01:28.880
-The best fixed strategy
-reached eighty-six percent.
+00:01:45.833 --> 00:01:49.100
+rose from 81% to 94%.
 
-01:29.100 --> 01:32.870
-Here, the slider barely moves
-until probe four.
+00:01:49.500 --> 00:01:53.000
+Finally, watch the gripper on a real drawer.
 
-01:33.100 --> 01:36.790
-Turn earlier, and it moves on probe two.
+00:01:53.200 --> 00:01:56.500
+The baseline predicts a loss of contact.
 
-01:36.860 --> 01:38.880
-There’s time to test the fit.
+00:01:56.800 --> 00:02:00.700
+Our twin keeps hold, just as the real robot does.
 
-01:39.060 --> 01:42.250
-On twenty unseen pairs,
-the pass rate rose
+00:02:01.233 --> 00:02:03.133
+The goal is to predict what happens next,
 
-01:42.320 --> 01:44.890
-from forty-two to seventy-three percent.
-
-01:45.080 --> 01:48.810
-But on the original household objects,
-it fell.
-
-01:49.040 --> 01:52.850
-On a real drawer,
-each method gets three probes.
-
-01:53.120 --> 01:54.800
-Watch the grip.
-
-01:55.190 --> 01:57.880
-The vanilla twin loses contact.
-
-01:58.110 --> 02:01.080
-The AIP twin keeps its grip,
-
-02:01.150 --> 02:02.940
-just like the real robot.
-
-02:03.670 --> 02:06.120
-Choose a revealing action early.
-
-02:06.190 --> 02:08.280
-Leave time to test what you learned.
+00:02:03.133 --> 00:02:06.233
+even for an action the robot has never tried.
