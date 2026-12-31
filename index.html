@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Active Inverse Physics: Building Predictive Physical Digital Twins through Robot Interaction</title>
-  <meta name="description" content="How can a robot predict what an unfamiliar object will do? Active Inverse Physics tests competing digital twins through interaction and checks each new model on a later probe.">
+  <meta name="description" content="Active Inverse Physics uses motion and force from robot interactions to build digital twins that predict how unfamiliar objects respond to new actions.">
   <link rel="canonical" href="https://active-inverse-physics.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://active-inverse-physics.github.io/">
   <meta property="og:title" content="Active Inverse Physics">
-  <meta property="og:description" content="Building Predictive Physical Digital Twins through Robot Interaction">
+  <meta property="og:description" content="How can a robot predict an unfamiliar object’s response to a new action? See how the robot chooses probes, builds a digital twin and tests its predictions.">
   <meta property="og:image" content="https://active-inverse-physics.github.io/media/preview.jpg">
   <meta property="og:image:alt" content="A robot reaching for a wooden drawer with a translucent digital twin overlaid.">
   <meta property="og:image:width" content="1200">
@@ -17,10 +17,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=7">
-  <script defer src="project.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script defer src="project.js?v=6"></script>
   <link rel="stylesheet" href="experiments.css?v=2">
-  <script defer src="experiments.js?v=2"></script>
+  <script defer src="experiments.js?v=3"></script>
   <link rel="stylesheet" href="explorer/explorer.css">
   <script type="module" src="explorer/explorer.js"></script>
 </head>
@@ -57,8 +57,9 @@
       </button>
     </div>
 
-    <div class="film-options" hidden>
-      <select id="film-version" aria-label="Choose video quality and subtitle version" autocomplete="off">
+    <div class="film-options">
+      <p>Video from our pilot studies · <a href="#results">Results on 91 test objects</a></p>
+      <select hidden id="film-version" aria-label="Choose video quality and subtitle version" autocomplete="off">
         <option value="media/Active-Inverse-Physics.mp4?v=2">1080p · English</option>
         <option value="media/overview.mp4?v=2">1080p · EN / 中文</option>
         <option value="media/overview-720p.mp4?v=2">720p · EN / 中文</option>
@@ -71,7 +72,7 @@
 
     <section id="tldr">
       <h2>TL;DR</h2>
-      <p>A closed cabinet can hide a sliding drawer or a tilting bin. With <strong>Active Inverse Physics (AIP)</strong>, a robot chooses actions that reveal the mechanism and uses the observed motion to build and test a predictive digital twin. In noise-free tests on 35 simulated household objects, four probes raised the pass rate on unseen action sequences <strong>from 6.3% to 92.0%</strong>.</p>
+      <p>Can a robot predict an unfamiliar object’s response to a new action? <strong>Active Inverse Physics (AIP)</strong> chooses probes that reveal how the object moves, fits a digital twin to motion and force measurements, and checks its predictions on a later probe. In noise-free tests on 91 simulated objects, the base program’s pass rate on unseen commands rose <strong>from 4.07% to 81.87%</strong> after four probes.</p>
     </section>
 
     <figure class="mechanism-demo">
@@ -101,7 +102,7 @@
           </div>
         </div>
       </div>
-      <figcaption><strong>One handle, four possible mechanisms.</strong> A robot pulls on the handle, compares the motion with its prediction and uses the difference to choose the next probe.</figcaption>
+      <figcaption><strong>One handle, four possible mechanisms.</strong> The cabinets look identical when closed. A pull reveals whether the handle travels in a straight line or follows an arc. A release can reveal a hidden spring.</figcaption>
     </figure>
 
     <section id="method">
@@ -110,15 +111,17 @@
         <a class="zoom" href="media/method.webp" aria-label="Enlarge method diagram"><img src="media/method.webp" width="2300" height="1185" loading="lazy" alt="The robot simulates probes, selects one that separates competing predictions, and uses a later observation to check a revision. It validates strategy changes on separate objects."></a>
       </figure>
       <ol class="steps">
-        <li><h3>Propose candidate twins</h3><p>From the object’s dimensions and handle position, the robot builds models with different joints and sources of resistance.</p></li>
-        <li><h3>Choose a probe</h3><p>The robot simulates actions that distinguish the models. Releasing a drawer can reveal whether a spring pulls it back.</p></li>
-        <li><h3>Verify the fit</h3><p>A new fit must improve the prediction on a later probe while staying consistent with earlier observations.</p></li>
+        <li><h3>Model possible motions</h3><p>From the object’s dimensions and the contact point, AIP builds ten candidate twins covering six sliding directions and four hinge configurations.</p></li>
+        <li><h3>Choose what to try</h3><p>AIP simulates probes to find one that separates competing predictions. Friction and a spring can both resist a pull, but only the spring pulls back on release.</p></li>
+        <li><h3>Test the new fit</h3><p>AIP uses motion and force to estimate joint geometry, dynamics and contact behavior. It accepts a new fit only after the twin predicts a later interaction.</p></li>
       </ol>
+      <p class="across"><strong>Learning across objects.</strong> In recursive self-improvement (RSI), a coding agent studies training failures and revises how AIP selects and schedules probes, builds twins and verifies predictions. Only revisions that pass validation on separate object families carry forward.</p>
     </section>
 
     <section id="explore" aria-labelledby="explore-title">
       <h2 id="explore-title">Explore the asset library</h2>
-      <p class="intro" id="explore-help">Select an object from the asset library to watch the simulated gripper move it.</p>
+      <p>Our MuJoCo collection spans <strong>451 objects in 91 families</strong>. The robot uses a two-finger grasp on 392 objects and a press on the other 59. Explore six examples below.</p>
+      <p class="intro" id="explore-help">Select an object to watch the simulated gripper move it.</p>
       <div class="explorer">
         <div class="experiment" hidden>
           <div class="experiment-head">
@@ -177,52 +180,54 @@
     </section>
 
     <section id="results">
-      <h2>Predicting unseen actions</h2>
-      <p class="intro">We tested 35 simulated objects across seven household families. Each strategy made 1,050 predictions under noise-free measurements, covering ten new commands per object across three runs.</p>
+      <h2>Predicting responses to new actions</h2>
+      <p class="intro">We reserved 18 object families for testing, covering 91 objects in total. Each twin predicted the response to ten new commands, such as a faster pull or an earlier release. Three runs per object yielded <strong>2,730 predictions per noise level</strong>.</p>
       <div class="results-grid">
         <div class="comparison" aria-labelledby="chart-title">
           <div class="chart-head">
             <div>
-              <h3 id="chart-title">Pass rate by probe</h3>
-              <p class="context"><span id="cost">4 probes in 7.49 s</span></p>
+              <h3 id="chart-title">Probe selection</h3>
+              <p class="context">Pass rate after four probes</p>
             </div>
-            <div id="probe-control" class="switch" role="group" aria-label="Number of probes" hidden>
-              <button type="button" aria-pressed="false" aria-label="0 probes">0</button>
-              <button type="button" aria-pressed="false" aria-label="1 probe">1</button>
-              <button type="button" aria-pressed="false" aria-label="2 probes">2</button>
-              <button type="button" aria-pressed="false" aria-label="3 probes">3</button>
-              <button type="button" aria-pressed="true" aria-label="4 probes">4</button>
+            <div id="noise-control" class="switch" role="group" aria-label="Measurement noise during probing" hidden>
+              <button type="button" aria-pressed="true">Clean</button>
+              <button type="button" aria-pressed="false">Low</button>
+              <button type="button" aria-pressed="false">High</button>
             </div>
           </div>
           <div class="bars">
-            <div class="row our" data-rates="6.3 10.3 65.7 91.7 92.0"><span>AIP (hybrid)</span><i><b style="width:92%"></b></i><strong>92.0%</strong></div>
-            <div class="row" data-rates="6.3 10.3 55.4 74.0 86.0"><span>Most frequent sequence</span><i><b style="width:86%"></b></i><strong>86.0%</strong></div>
-            <div class="row" data-rates="6.3 10.3 71.4 84.9 84.9"><span>Fixed diagonal</span><i><b style="width:84.9%"></b></i><strong>84.9%</strong></div>
-            <div class="row" data-rates="6.3 10.3 55.7 84.0 84.0"><span>Fixed outward</span><i><b style="width:84%"></b></i><strong>84.0%</strong></div>
-            <div class="row" data-rates="6.3 8.5 18.6 41.3 57.2"><span>Random</span><i><b style="width:57.2%"></b></i><strong>57.2%</strong></div>
+            <div class="row our" data-rates="81.87 83.33 78.17"><span>AIP R0</span><i><b style="width:81.87%"></b></i><strong>81.87%</strong></div>
+            <div class="row" data-rates="60.99 59.89 53.81"><span>Fixed diagonal</span><i><b style="width:60.99%"></b></i><strong>60.99%</strong></div>
+            <div class="row" data-rates="51.61 50.44 47.58"><span>Random</span><i><b style="width:51.61%"></b></i><strong>51.61%</strong></div>
+            <div class="row" data-rates="35.93 33.04 30.73"><span>Fixed outward</span><i><b style="width:35.93%"></b></i><strong>35.93%</strong></div>
+            <div class="row" data-rates="30.99 52.01 47.03"><span>Most frequent</span><i><b style="width:30.99%"></b></i><strong>30.99%</strong></div>
           </div>
-          <p id="takeaway" aria-live="polite">AIP passes 966 of 1,050 sequences. The best fixed strategy replays the most frequent sequence from the other six families and passes 86.0%.</p>
+          <p id="takeaway" aria-live="polite">With clean measurements, AIP’s base program (R0) outperformed fixed diagonal probing by 20.88 percentage points.</p>
         </div>
         <div class="comparison-table">
-          <h3>Accuracy after four probes</h3>
-          <p class="context">The initial twin uses only the starting observation.</p>
+          <h3>Recursive self-improvement</h3>
+          <p class="context">Pass rate across all three noise levels · 8,190 predictions</p>
           <table>
-            <caption class="sr-only">Initial and final predictions on 1,050 sequences, with rotation evaluated on 750 hinge sequences.</caption>
-            <thead><tr><th scope="col">Metric</th><th scope="col">Initial twin</th><th scope="col">Vanilla agent</th><th scope="col">AIP</th></tr></thead>
+            <caption class="sr-only">Pass rates on held-out commands after two, three and four probes. The final schedule makes more actions available at each short probe.</caption>
+            <thead><tr><th scope="col">Program</th><th scope="col">2 probes</th><th scope="col">3 probes</th><th scope="col">4 probes</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Position RMSE <span>(mm) ↓</span></th><td>74.577</td><td>7.610</td><td><strong>0.610</strong></td></tr>
-              <tr><th scope="row">Rotation RMSE <span>(°) ↓</span></th><td>20.289</td><td>1.354</td><td><strong>0.022</strong></td></tr>
-              <tr><th scope="row">Force RMSE <span>(N) ↓</span></th><td>9.937</td><td><strong>0.073</strong></td><td>0.075</td></tr>
-              <tr><th scope="row">Event F<sub>1</sub> ↑</th><td>0.579</td><td><strong>0.971</strong></td><td>0.966</td></tr>
-              <tr><th scope="row">Pass rate ↑</th><td>6.3%</td><td>91.4%</td><td><strong>92.0%</strong></td></tr>
+              <tr><th scope="row">R0</th><td>42.89%</td><td>73.53%</td><td>81.12%</td></tr>
+              <tr><th scope="row">R0 + final schedule</th><td>42.89%</td><td>74.15%</td><td>84.82%</td></tr>
+              <tr><th scope="row">R15</th><td><strong>47.86%</strong></td><td><strong>80.96%</strong></td><td><strong>93.99%</strong></td></tr>
             </tbody>
           </table>
-          <p class="note">AIP and the vanilla agent pass a similar share of sequences. AIP has lower position and rotation errors. The vanilla agent has a slightly lower force error and higher event F<sub>1</sub>.</p>
+          <p class="note">After 15 rounds, the four-probe pass rate rose by <strong>12.87 percentage points</strong>. When both versions used the final schedule, R15 still led R0 by 9.17 points.</p>
         </div>
       </div>
       <details>
         <summary>What counts as a pass?</summary>
-        <p>Across the full sequence, root mean square error (RMSE) must stay within 5 mm for position, 1 N for force and, for hinged parts, 2° for rotation. Motion onset and return must match in type and order, with no extra or missing events and a timing error of at most 0.10 s per event. Rotation RMSE covers the 750 sequences with hinged parts.</p>
+        <p>A prediction must meet every applicable threshold over the full command. Root mean square error must stay within 5 mm for position, 1 N for force and, for hinged parts, 2° for rotation. The twin must also predict every motion onset and return in order, with no extra events and at most 0.10 s of timing error per event.</p>
+      </details>
+      <details>
+        <summary>How did we test the twins?</summary>
+        <p>We split the collection by family into 269 training, 91 validation and 91 test objects. We froze each twin before testing it on new commands. Noise affected only the measurements used for probing. We scored every prediction against the object’s noise-free response.</p>
+        <p>The robot started in contact with the object. The four-probe interaction budget was 7.49 s, including preparation and resets. To isolate probe selection, we used the same fitting and verification rules for all five strategies.</p>
+        <p>During RSI, the program could also change which actions were available at each step. The final schedule allowed all 20 short actions at steps one, three and four. Step two retained the same six sustained loads.</p>
       </details>
     </section>
 
@@ -260,13 +265,13 @@
             </button>
           </div>
         </div>
-        <figcaption id="study-caption" aria-live="polite">Compare five variants in each of seven household object families. The same pull slides one drawer out and tips another forward.</figcaption>
+        <figcaption id="study-caption" aria-live="polite">In the 35-object household pilot, the same pull slides one drawer out and tips another forward. The current study uses 25 of these objects for training and 10 for validation.</figcaption>
       </figure>
     </section>
 
     <section id="real">
       <h2>A real drawer pull</h2>
-      <p class="intro">Each method had three interactions with the drawer. We then ran one new command on the real drawer and in both twins. Only the AIP twin reproduced the sustained grasp.</p>
+      <p class="intro">AIP and a prompt-driven agent each used three interactions to model a real drawer. We then ran the same new pull on the drawer and in both twins. Only the AIP twin reproduced the real gripper’s sustained grasp.</p>
       <div class="triptych">
         <figure><a class="zoom" href="media/pull-real.webp" aria-label="Enlarge real drawer"><img src="media/pull-real.webp" width="671" height="460" loading="lazy" alt="The real gripper holds the handle of the open drawer."></a><figcaption><strong>Real drawer</strong>Grasp maintained</figcaption></figure>
         <figure><a class="zoom" href="media/pull-vanilla.webp" aria-label="Enlarge vanilla agent simulation"><img src="media/pull-vanilla.webp" width="671" height="460" loading="lazy" alt="A visible gap separates the simulated gripper and the handle in the vanilla agent’s twin."></a><figcaption><strong>Vanilla agent</strong>Contact lost</figcaption></figure>

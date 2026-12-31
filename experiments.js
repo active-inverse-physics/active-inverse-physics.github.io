@@ -23,14 +23,14 @@
     checkpoints: {
       duration: 1103 / 30,
       label: 'Predicted and measured motion at different RSI checkpoints',
-      caption: 'These three examples come from a separate 91-object evaluation of recursive self-improvement (RSI). On the turntable, R0 predicts a slide. By R2, the predicted handle path follows the measured arc.',
+      caption: 'R0 predicts that the turntable handle slides. By R2, the predicted path follows the measured arc. On the sliding bolt, R15 finds the stop on the third probe, leaving the fourth to check the fit.',
       chapters: [[0,'Overview'], [5.7,'Turntable'], [14.7,'Telescopic rail'],
         [23.7,'Sliding bolt'], [32.7,'Results']]
     },
     noise: {
       duration: 43.8,
       label: 'Motion predictions under high and low measurement noise',
-      caption: 'Six examples from the 91-object evaluation show how the twins respond to a held-out command. The final comparison summarizes all three noise levels.',
+      caption: 'These six examples show high and low measurement noise during probing. On the telescopic rail, predicted travel rises from 61.5 mm at R6 to 108.7 mm at R10, close to the measured 108.6 mm. The final scores include all three noise levels.',
       chapters: [[0,'Overview'], [4,'Yarn winder'], [9.8,'Cam lift'], [15.6,'Telescopic rail'],
         [21.4,'Counterweighted lift'], [27.2,'Syringe plunger'], [33,'Sliding bolt'], [38.8,'Results']]
     }

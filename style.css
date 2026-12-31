@@ -54,10 +54,10 @@ sup, sub { line-height: 0; font-size: .7em }
 .play-film:hover svg { background: white; color: #054f51 }
 .play-film span { position: absolute; right: 12px; bottom: 12px; padding: 2px 8px; color: white; font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; border-radius: 5px; background: #101b25de }
 
-.film-options { display: flex; justify-content: flex-end; max-width: var(--feature); margin: 5px auto 0 }
-.film-options select { font: 500 13px/1.4 Inter, system-ui, sans-serif; height: 30px; cursor: pointer; color: var(--muted); background: transparent; border: 0 }
+.film-options { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; max-width: var(--feature); margin: 7px auto 0; color: var(--muted); font-size: 13px; line-height: 1.5 }
+.film-options select { margin-left: auto; font: 500 13px/1.4 Inter, system-ui, sans-serif; height: 30px; cursor: pointer; color: var(--muted); background: transparent; border: 0 }
 .film-options select:hover { color: var(--accent) }
-.film-options:not([hidden]) + #tldr { margin-top: 8px }
+.film-options + #tldr { margin-top: 18px }
 
 /* One illustration with an interactive comparison of mechanisms */
 .mechanism-demo { max-width: var(--feature); margin: 28px auto 0 }
@@ -104,7 +104,10 @@ p + p { margin-top: 12px }
 .steps h3:before { content: counter(phase,decimal-leading-zero); color: var(--accent); margin-right: 9px; font-size: 14px; font-variant-numeric: tabular-nums }
 .steps p { font-size: 14.5px; line-height: 1.55; margin-top: 6px }
 
-/* Interactive probe comparison and fixed four-probe benchmark */
+.across { margin-top: 18px; font-size: 15px }
+#explore-help { font-size: 14px; color: var(--muted); margin-top: 6px }
+
+/* Probe selection by noise level and pooled results across RSI rounds */
 .results-grid {
   --line: #c8e0dc;
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 32px;
@@ -112,10 +115,10 @@ p + p { margin-top: 12px }
 }
 .results-grid h3 { font-size: 18px; line-height: 1.35; font-weight: 640; letter-spacing: -.025em }
 .context { color: var(--muted); font-size: 13px; line-height: 1.5; margin-top: 2px; font-variant-numeric: tabular-nums }
-#probe-control { flex: none; background: #ffffffb3; border: 1px solid var(--line) }
-#probe-control::before { content: "Probes"; padding: 0 7px; font-size: 12px; font-weight: 560 }
+#noise-control { flex: none; background: #ffffffb3; border: 1px solid var(--line) }
+#noise-control::before { content: "Noise"; padding: 0 7px; font-size: 12px; font-weight: 560 }
 .bars { display: grid; gap: 15px; margin: 23px auto 20px }
-.row { display: grid; grid-template-columns: 160px 1fr 50px; align-items: center; gap: 10px; font-size: 13.5px; letter-spacing: -.014em; font-weight: 500; line-height: 1.4 }
+.row { display: grid; grid-template-columns: 108px 1fr 58px; align-items: center; gap: 10px; font-size: 13.5px; letter-spacing: -.014em; font-weight: 500; line-height: 1.4 }
 .row i, .row b { display: block; height: 11px; border-radius: 3px; background: #d7e8e6 }
 .row b { background: #8fa7b6; transition: width .35s ease }
 .row strong { font-size: 14px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums }
@@ -124,15 +127,15 @@ p + p { margin-top: 12px }
 #takeaway, .comparison-table .note { margin-top: 0; padding-top: 12px; font-size: 14px; line-height: 1.55; color: var(--body) }
 #takeaway { border-top: 1px solid var(--line); min-height: calc(4.65em + 13px) }
 details { margin-top: 12px; font-size: 14px }
+details + details { margin-top: 2px }
 summary { cursor: pointer; color: var(--accent); font-weight: 570; padding: 4px 0 }
 details p { margin-top: 4px }
-table { margin-top: 12px; border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; font-size: 13.5px; line-height: 1.45; letter-spacing: -.012em }
-th, td { padding: 5.5px 6px; border-bottom: 1px solid var(--line) }
+table { margin-top: 22px; border-collapse: collapse; width: 100%; text-align: right; font-variant-numeric: tabular-nums; font-size: 13.5px; line-height: 1.45; letter-spacing: -.012em }
+th, td { padding: 12px 6px; border-bottom: 1px solid var(--line) }
 thead th { font-weight: 630; border-top: 1px solid #acb7bf; color: var(--ink) }
 tbody th { font-weight: 500 }
 tr th:first-child { text-align: left; padding-left: 0 }
-th span { white-space: nowrap }
-tr > :last-child { color: var(--accent) }
+tr > :last-child, tbody tr:last-child { color: var(--accent) }
 td strong { font-weight: 730; color: inherit }
 
 /* Real drawer and citation */
@@ -163,7 +166,7 @@ dialog button:hover { color: var(--accent) }
   .cabinets figcaption { font-size: 12px }
   .cabinet-heading { gap: 5px; margin-bottom: 6px; padding-bottom: 6px }
   #cabinet-control button { min-width: 48px; padding-inline: 7px }
-  #probe-control button { min-width: 29px; padding-inline: 7px }
+  #noise-control button { min-width: 29px; padding-inline: 7px }
   th, td { padding-inline: 7px }
 }
 @media (max-width: 960px) {
@@ -171,9 +174,9 @@ dialog button:hover { color: var(--accent) }
   .mast { padding: 30px 0 22px }
   .results-grid { grid-template-columns: 1fr; gap: 22px }
   .comparison-table { padding-top: 20px; border-top: 1px solid var(--line) }
-  #probe-control button { min-width: 36px }
+  #noise-control button { min-width: 36px }
   #takeaway { min-height: 0 }
-  table { font-size: 14px }
+  table { margin-top: 12px; font-size: 14px }
   th, td { padding: 8px 10px }
   .steps { gap: 16px }
   .steps h3 { font-size: 15px }
@@ -199,6 +202,7 @@ dialog button:hover { color: var(--accent) }
   .resource > span { gap: 6px }
   .film video, .play-film, .scene { border-radius: 9px }
   .mechanism-demo { margin-top: 22px }
+  .film-options { font-size: 12px }
   .play-film span { font-size: 12px; right: 8px; bottom: 8px }
   .tag { line-height: 1.4; padding: .2em .65em; border-width: .8px }
   main > section { margin-top: 36px }
@@ -236,9 +240,9 @@ dialog button:hover { color: var(--accent) }
   .cabinet-heading { margin-bottom: 10px }
   .results-grid { padding-inline: 12px }
   .chart-head { align-items: flex-start; flex-direction: column }
-  #probe-control { width: 100%; justify-content: space-between }
-  #probe-control button { min-width: 0; flex: 1; padding-inline: 0; font-size: 14px }
-  #probe-control::before { padding: 0 9px }
+  #noise-control { width: 100%; justify-content: space-between }
+  #noise-control button { min-width: 0; flex: 1; padding-inline: 0; font-size: 14px }
+  #noise-control::before { padding: 0 9px }
   .bars { gap: 12px; margin: 16px auto }
   .row { grid-template-columns: 1fr 54px; gap: 4px 10px }
   .row strong { grid-column: 2; grid-row: 1 }
@@ -246,7 +250,7 @@ dialog button:hover { color: var(--accent) }
   .row b { height: 8px }
   table { font-size: clamp(11.5px,3.2vw,14px); table-layout: fixed }
   th, td { padding: 8px 4px }
-  th:first-child { width: 37% }
+  th:first-child { width: 34% }
   .triptych { gap: 6px }
   .triptych strong { font-size: clamp(12px,3.4vw,15px) }
   .triptych figcaption { font-size: 12px; margin-top: 5px; line-height: 1.35 }

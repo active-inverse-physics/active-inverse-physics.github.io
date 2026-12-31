@@ -29,7 +29,7 @@ film.addEventListener('play', showControls, { once: true });
 const version = document.getElementById('film-version');
 const captions = document.getElementById('film-captions');
 version.value = film.getAttribute('src');
-version.parentElement.hidden = false;
+version.hidden = false;
 version.addEventListener('change', () => {
   const position = film.ended ? 0 : film.currentTime;
   const resume = !film.paused && !film.ended;
@@ -68,23 +68,20 @@ buttonGroup('cabinet-control', button => {
   }
 });
 
-// Noise-free SPR, in probe order, from the manuscript's strategy comparison.
+// Four-probe sequence pass rates by measurement noise, in manuscript column order.
+const takeaway = document.getElementById('takeaway');
 const notes = [
-  'Before interaction, all strategies use the same initial twin. It passes 66 of 1,050 held-out sequences.',
-  'The first probe helps reveal how the handle moves. AIP and the three fixed strategies each pass 10.3% of sequences.',
-  'Fixed diagonal leads after two probes at 71.4%. AIP passes 65.7% and has two more opportunities to test its candidates.',
-  'AIP reaches 91.7% on the third probe. This already exceeds the best fixed strategy’s four-probe result of 86.0%.',
-  document.getElementById('takeaway').textContent
+  takeaway.textContent,
+  'With low noise, AIP R0 passes 83.33% of sequences. Its lead over fixed diagonal probing grows to 23.44 percentage points.',
+  'With high noise, AIP R0 passes 78.17% of sequences. Fixed diagonal probing passes 53.81%, a gap of 24.36 percentage points.'
 ];
-const costs = ['Before interaction', '1 probe in 1.63 s', '2 probes in 4.23 s', '3 probes in 5.86 s', '4 probes in 7.49 s'];
-buttonGroup('probe-control', (_, index) => {
+buttonGroup('noise-control', (_, index) => {
   document.querySelectorAll('[data-rates]').forEach(row => {
     const rate = row.dataset.rates.split(' ')[index] + '%';
     row.querySelector('b').style.width = rate;
     row.querySelector('strong').textContent = rate;
   });
-  document.getElementById('cost').textContent = costs[index];
-  document.getElementById('takeaway').textContent = notes[index];
+  takeaway.textContent = notes[index];
 });
 
 const copy = document.getElementById('copy');
