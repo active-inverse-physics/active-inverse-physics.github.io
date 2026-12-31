@@ -9,6 +9,7 @@ const choices = [...section.querySelectorAll('[data-asset]')];
 const modes = [...section.querySelectorAll('[data-mode]')];
 const families = [...section.querySelectorAll('[data-group]')];
 const selected = new Map();
+const ruler = get('.scale-reference');
 const focus = get('.focus-view');
 const copy = {
   drawer: 'The top drawer slides straight out on rails. Switch to the tilt-out bin to try the same handle with a different joint.',
@@ -20,11 +21,13 @@ const copy = {
   128: 'The handle rises and moves back as the lid pivots around its rear hinge.',
   225: 'The barrier rises around a pivot inside the post. Follow the arc at the free end.',
   269: 'The handle traces a full circle while the base stays still.',
-  294: 'For every 10 mm the platform rises, the counterweight on the right drops 6 mm.',
+  294: 'This tabletop lift has a 258 × 160 mm base and 97 mm of vertical travel. For every 10 mm the platform rises, the counterweight drops 6 mm.',
   391: 'The bolt slides along a straight guide. Pull it left to clear the keeper on the right.',
   130: 'The lever turns a quarter circle around the vertical valve stem.'
 };
-let active = choices[0], mode = 'arm', scene, range, value, trace, gesture;
+const initialId = new URLSearchParams(location.search).get('asset');
+let active = choices.find(a=>a.dataset.asset===initialId) || choices[0];
+let mode = 'arm', scene, range, value, trace, gesture;
 let zoomed = false, armReady = false, failed = false;
 const replay = () => failed || (mode === 'arm' && scene && !armReady);
 const live = () => mode !== 'clip' && !replay();
@@ -89,6 +92,14 @@ function move(next) {
 function frame() {
   if (!scene || !range || !live() || !stage.clientWidth) return;
   trace = scene.frame(stage.clientWidth,stage.clientHeight,window.devicePixelRatio,zoomed);
+  // Keep the reference readable at both object and full-arm magnifications.
+  const pxPerCm = scene.pixelsPerMetre()/100;
+  const target = Math.min(74,stage.clientWidth*.15);
+  const cm = [1,2,5,10,20,50,100].reduce((a,b)=>
+    Math.abs(b*pxPerCm-target)<Math.abs(a*pxPerCm-target) ? b : a);
+  ruler.textContent = cm+' cm';
+  ruler.style.setProperty('--length', (cm*pxPerCm)+'px');
+  ruler.hidden = false;
   get('polyline').setAttribute('points',trace.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' '));
   path.querySelectorAll('circle').forEach((circle,i) => {
     const [x,y] = trace[i ? trace.length-1 : 0];
@@ -192,6 +203,8 @@ function loadModel() {
   frame();
 }
 
+function armPoster() { return 'explorer/preview/'+active.dataset.asset+'-arm.webp?v=2'; }
+
 function setMode(next,autoplay=false) {
   stop();
   gesture=null;
@@ -205,7 +218,7 @@ function setMode(next,autoplay=false) {
   stage.hidden=clip;
   get('.joint-tools').hidden=clip || !scene;
   describe();
-  const poster='explorer/preview/'+active.dataset.asset+'-arm.webp';
+  const poster=armPoster();
   if (clip) {
     const url=mode==='clip'?active.dataset.clip:active.getAttribute('href');
     if (video.getAttribute('src') !== url) {
@@ -238,7 +251,7 @@ async function prepare() {
   if (loading || scene || failed || !live()) return;
   loading=true;
   try {
-    const {makeScene}=await import('./scene.js?v=2');
+    const {makeScene}=await import('./scene.js?v=3');
     const viewer=makeScene(canvas);
     try {
       await viewer.prepareArm();
@@ -277,6 +290,10 @@ for (const a of choices) {
 }
 get('.categories').hidden=false;
 get('.explorer').classList.add('ready');
+if(active!==choices[0]) {
+  still.src=armPoster();
+  still.alt=active.textContent.trim();
+}
 panel.hidden=false;
 describe();
 if ('ResizeObserver' in window) new ResizeObserver(frame).observe(stage);

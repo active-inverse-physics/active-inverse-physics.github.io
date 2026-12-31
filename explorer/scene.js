@@ -1,7 +1,7 @@
 import * as T from './three.min.js?v=2';
-import mechanisms from './models.js';
+import mechanisms from './models.js?v=2';
 import household from './additions.js';
-import motion from './motion.js';
+import motion from './motion.js?v=2';
 import {studio,materials,buildPart} from './studio.js';
 import {contactPass} from './contact.js';
 import {loadArm,mountHeight} from './arm/arm.js';
@@ -13,9 +13,9 @@ const views={
   drawer:[31,22,235,48,16], tilt:[29,27,35,45,18],
   microwave:[24,19,34,21,17], oven:[25,24,39,36,19],
   toaster:[35,32,17,33,21], fryer:[31,22,69,36,19],
-  128:[40,24,40,35,20], 225:[-22,17,25,-54,18],
-  269:[24,43,28,34,27], 294:[27,19,10,35,18],
-  391:[23,25,14,34,19], 130:[22,32,30,35,22]
+  128:[40,24,40,35,20], 225:[-22,17,25,-47,19],
+  269:[24,43,28,34,27], 294:[27,19,10,36,18],
+  391:[23,25,14,26,17], 130:[22,32,30,21,17]
 };
 
 export function makeScene(canvas) {
@@ -55,6 +55,19 @@ export function makeScene(canvas) {
     support=node;
     support.position.set(base[0],base[1],0);
     set.add(node);
+  }
+  // Follow the platform and its geared counterweight. The upper ends stay
+  // tangent to the drums, so neither cable sticks out below its attachment.
+  function cable({top:[x,y,z],link,offset,radius}) {
+    const anchor=parts[link].node;
+    const geometry=new T.CylinderGeometry(radius,radius,1,12).rotateX(Math.PI/2);
+    const node=new T.Mesh(geometry,getMaterial('24282d'));
+    node.position.set(x,y,z);
+    return {node,pose() {
+      const end=anchor.position.z+offset;
+      node.position.z=(z+end)/2;
+      node.scale.z=z-end;
+    }};
   }
   function pose(q) {
     for(const part of parts)part.pose(q);
@@ -114,6 +127,7 @@ export function makeScene(canvas) {
       parts.forEach(p=>clear(p.node));
       id=key;model=models[id];profile=motion[id];
       parts=model.parts.map(part=>buildPart(part,getMaterial));
+      for(const line of model.cables||[])parts.push(cable(line));
       parts.forEach(({node})=>set.add(node));
     }
     robot?.root.removeFromParent();
@@ -146,7 +160,9 @@ export function makeScene(canvas) {
       return {x:(left+rightEdge)/2,y:(bottom+top)/2,span:Math.max((rightEdge-left)*h/w,top-bottom)};
     }
     const full=projected(points);
-    let {x,y}=full,span=full.span/(withArm ? .88 : .84);
+    const bench=['294','225','391','130'].includes(id);
+    const fill=bench ? .922 : .88;
+    let {x,y}=full,span=full.span/(withArm ? fill : .84);
     if(focus && withArm){
       // A large cabinet fills most of the frame even with the arm visible.
       // In close-up prioritize the grasp and keep the complete trace in view.
@@ -172,5 +188,7 @@ export function makeScene(canvas) {
     render(scene,camera);
   }
   function orbit(dx,dy){yaw-=dx*.5;pitch=clamp(pitch+dy*.42,7,82)}
-  return {load,frame,draw,orbit,reset,prepareArm};
+  // Orthographic projection keeps this reference valid at every depth.
+  function pixelsPerMetre() { return height/(camera.top-camera.bottom); }
+  return {load,frame,draw,orbit,reset,prepareArm,pixelsPerMetre};
 }

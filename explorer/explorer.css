@@ -40,6 +40,15 @@
 .joint-path { color: var(--accent); stroke-width: 1.75; overflow: hidden; filter: drop-shadow(0 0 1px white) }
 .joint-path polyline { stroke-dasharray: 3 5 }
 .joint-path circle { fill: white; stroke-width: 1.6 }
+.scale-reference {
+  position: absolute; right: 12px; top: 8px; padding: 4px 6px 6px;
+  font: 500 11px/1.25 Inter,system-ui,sans-serif; color: #445460;
+  border-radius: 5px; background: #f7f7f5cf; text-align: center; pointer-events: none;
+}
+.scale-reference::after {
+  content: ""; display: block; margin: 1px auto 0; box-sizing: border-box;
+  width: var(--length); height: 5px; border: 1.5px solid; border-top: none;
+}
 .grip {
   position: absolute; width: 16px; height: 16px; transform: translate(-50%,-50%);
   border-radius: 50%; border: 2px solid white; background: var(--accent);
